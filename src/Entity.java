@@ -4,9 +4,10 @@ public abstract class Entity {
 
     public Entity(Position position){
         this.position = position;
+        this.active = true;    
     }
 
-    public Position gePosition(){
+    public Position getPosition(){
         return this.position;
     }
 
@@ -14,7 +15,7 @@ public abstract class Entity {
         this.position = position;
     }
 
-    public boolean getActive(){
+    public boolean isActive(){
         return this.active;
     }
 

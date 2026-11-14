@@ -5,12 +5,16 @@ public abstract class Tile {
         this.position = position;
     }
 
+    public Position getPosition(){
+        return position;
+    }
+
     public boolean isWalkable(){
         return true;
         //defaultnya true
     }
 
-    //untuk tau apakah ledakan bombnya nyampe ke tile yg ditempatin player atau engga
+    //apakah tile menghentikan penyebaran ledakan
     public boolean blocksExplosion(){
         return false;
     }

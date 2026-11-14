@@ -1,6 +1,6 @@
 public class Position {
-    public int x;
-    public int y;
+    private final int x;
+    private final int y;
 
     //posisi player saat ini
     public Position(int x, int y){
@@ -17,45 +17,18 @@ public class Position {
     }
 
     public Position move(Direction dir, int step){
-        Position baru = new Position(this.getX(), this.getY());
-        
-        if (dir.equals("UP")){
-            baru.y += step;
-            if (baru.y > 10){
-                baru.y = 10;
-            }
-        } 
-        
-        if (dir.equals("DOWN")){
-            baru.y -= step;
-            if (baru.y < 0){
-                baru.y = 0;
-            }
-        } 
+        int newX = x + dir.getDx() * step;
+        int newY = y + dir.getDy() * step;
 
-        if (dir.equals("LEFT")){
-            baru.x -= step;
-            if (baru.x < 0){
-                baru.x = 0;
-            }
-        }  
-
-        if (dir.equals("RIGHT")){
-            baru.y += step;
-            if (baru.y > 14){
-                baru.y = 14;
-            }
-        } 
-
-        return baru;
+        return new Position(newX, newY);
     }
 
     public int distanceTo(Position other){
         return (Math.abs(other.getX() - this.x) + Math.abs(other.getY() - this.y));
     }
 
-    public boolean isWithinBounds(int x, int y){
-        return ((x >= 0 || x <= 14) && (y >= 0 || y <= 10));
+    public boolean isWithinBounds(int width, int height){
+        return x >= 0 && x < width && y >= 0 && y < height;
     }
 
     //supaya ga ngebandingin alamatnya, tapi ngebandingin isinya

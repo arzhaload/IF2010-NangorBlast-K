@@ -9,7 +9,7 @@ public enum GameState {
         return this == PLAYING;
     }
 
-    public boolean isGameover(){
+    public boolean isGameOver(){
         return this == WIN || this == LOSE;
     }
 }
