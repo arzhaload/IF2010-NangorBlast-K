@@ -1,3 +1,7 @@
+package bomb; 
+import core.Position;
+import player.Player;
+
 public class RemoteBomb extends Bomb {
     public RemoteBomb(Position position, Player owner, int playerBlastRange) {
         // fuse time dibuat tak hingga karena tergantung perintah DETONATE

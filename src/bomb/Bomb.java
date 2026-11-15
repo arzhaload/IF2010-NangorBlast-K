@@ -1,3 +1,8 @@
+package bomb; 
+import core.Entity;
+import core.Position;
+import player.Player;
+
 public abstract class Bomb extends Entity {
     private final BombType type; 
     private final Player owner; 

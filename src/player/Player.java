@@ -1,3 +1,10 @@
+package player; 
+import bomb.BombType;
+import core.Direction;
+import core.Entity;
+import core.Position;
+import damageable.Damageable;
+
 public class Player extends Entity implements Damageable {
     private Direction direction; 
     private int lives; 

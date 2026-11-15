@@ -1,3 +1,8 @@
+package explosion;
+import core.Entity;
+import core.Position;
+import player.Player;
+
 public class Explosion extends Entity {
     private final int blastRange;
     private double duration; 

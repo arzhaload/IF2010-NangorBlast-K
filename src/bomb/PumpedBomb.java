@@ -1,3 +1,7 @@
+package bomb; 
+import core.Position;
+import player.Player;
+
 public class PumpedBomb extends Bomb {
     public PumpedBomb(Position position, Player owner, int playerBlastRange) {
         super(position, BombType.PUMPED, owner, 4.5, Math.min(playerBlastRange + 2, 7));
