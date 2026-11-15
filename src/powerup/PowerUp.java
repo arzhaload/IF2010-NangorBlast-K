@@ -1,3 +1,7 @@
+package powerup;
+import core.Entity;
+import core.Position;
+
 public class PowerUp extends Entity {
     private final PowerUpType type; 
 

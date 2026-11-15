@@ -1,3 +1,5 @@
+package powerup;
+
 public enum PowerUpType {
     BOMB_UP('+'),
     FIRE_UP('f'),
