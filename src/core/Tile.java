@@ -1,3 +1,4 @@
+package core;
 public abstract class Tile {
     protected Position position;
 
