@@ -14,6 +14,7 @@ public class Player extends Entity implements Damageable {
     private double speed; 
     private boolean invulnerable;
     private boolean remoteUnlocked; 
+    private BombType selectedBombType;
 
     public Player(Position position) { 
         super(position);
@@ -25,6 +26,7 @@ public class Player extends Entity implements Damageable {
         this.speed = 1.0;
         this.invulnerable = false; 
         this.remoteUnlocked = false; 
+        this.selectedBombType = BombType.NORMAL;
     }
 
     @Override 
@@ -63,6 +65,15 @@ public class Player extends Entity implements Damageable {
 
     public boolean isRemoteUnlocked() {
         return remoteUnlocked;
+    }
+
+    public BombType getSelectedBombType() {
+        return selectedBombType;
+    }
+
+    // Dipanggil kalau pemain menekan tombol untuk pilih bom yang lain 
+    public void selectBombType(BombType type) {
+        this.selectedBombType = type;
     }
 
     @Override 

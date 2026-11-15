@@ -42,6 +42,6 @@ public abstract class Bomb extends Entity {
 
     @Override 
     public char getSymbol() {
-        return 'o';
+        return type.getSymbol();
     }
 }
