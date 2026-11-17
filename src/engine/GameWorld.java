@@ -40,13 +40,12 @@ public interface GameWorld {
 
     GameState getGameState();
 
-    // TODO [Milestone 2 - F00.1, F00.4, F08 & F09]:
-    // Buat class implementasi (misal `GameEngine implements GameWorld`) yang
-    // mengelola:
-    // - Atribut `score` (int, mulai dari 0) & `timer` (int, mulai dari 300 detik)
-    // sesuai F00.1 & F00.2.
-    // - Method `getScore()`, `addScore(int points)`, `getTimer()`, dan `restart()`
-    // (F00.4).
-    // - Sinkronisasi thread-safe (synchronized / Lock / Concurrent collections)
-    // untuk Concurrency Loop (F09.3).
+    int getScore();
+
+    void addScore(int points);
+
+    int getTimer();
+
+    // TODO [Milestone 2 - F09.3]: pastikan akses ke state ini thread-safe
+    // (synchronized / Lock / Concurrent collections) untuk Concurrency Loop.
 }
