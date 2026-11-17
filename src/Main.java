@@ -1,12 +1,12 @@
 public class Main {
     public static void main(String[] args) {
         // TODO [Milestone 2 - F09.1 & F00]:
-        // 1. Tampilkan Menu Utama (Start Game, How to Play, Exit) sesuai F09.1.
-        // 2. Saat "Start Game" dipilih, inisialisasi GameWorld & muat config/red_mountain.txt (F00.2).
-        // 3. Jalankan thread/loop konkuren (F09.3): User Input, Player Action, Enemy Loop, Bomb & Map Loop, dan Render/Print Map.
+        // 1. Buat instance `engine.GameEngine` (implementasi dari `engine.GameWorld`).
+        // 2. Tampilkan Menu Utama (Start Game, How to Play, Exit) sesuai F09.1.
+        // 3. Saat "Start Game" dipilih, panggil inisialisasi & `gameEngine.start()` untuk memuat
+        //    `config/red_mountain.txt` (F00.2) dan menjalankan Concurrency Game Loop (F09.3).
         javax.swing.SwingUtilities.invokeLater(() -> {
-            ui.GameFrame window = new ui.GameFrame();
-            window.setVisible(true);
-        });
+           
+         });
     }
 }

@@ -22,7 +22,7 @@
 │   ├── explosion/             # Mekanisme ledakan (Explosion)
 │   ├── powerup/               # Sistem item peningkatan kemampuan (PowerUp, PowerUpType)
 │   ├── enemy/                 # Musuh (NormalEnemy & Boss Hades)
-│   ├── engine/                # Game loop & world state (GameWorld, Tickable)
+│   ├── engine/                # Game loop & world state (GameWorld, GameEngine, Tickable)
 │   └── ui/                    # Tampilan antarmuka permainan (GameFrame)
 ├── Makefile                   # Otomatisasi build, run, dan clean
 └── README.md                  # Dokumentasi utama proyek
@@ -73,7 +73,7 @@ java -cp bin Main
 | 1 | **Cecilia Maura** | *(Isi NIM)* | **Core, Map & Block (`core`, `map`, `block`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, `Block` (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`), dan Mekanisme Lingkungan Red Mountain (`LavaTile`). |
 | 2 | **Kezia J. Manik** | *(Isi NIM)* | **Player, Bomb, Explosion & Power-Up (`player`, `bomb`, `explosion`, `powerup`, `damageable`)**: `Player`, `Damageable`, `Bomb` (`NormalBomb`, `PumpedBomb`, `RemoteBomb`), `Explosion`, dan `PowerUp`. |
 | 3 | **Arzha** | *(Isi NIM)* | **Enemy & Boss (`enemy`)**: `NormalEnemy` (perilaku *Patrol* & *Chase* jarak 3 tile) dan `Boss` (**Hades**: 2 fase, 4 pola serangan *Heavy Punch*, *Spin Attack*, *Beam Attack*, *Ground Slam*). |
-| 4 | **Muhammad Rafi** | *(Isi NIM)* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `Tickable`, Game Loop & Concurrency, Sistem Skor & Timer, Menu Utama, dan `GameFrame`. |
+| 4 | **Muhammad Rafi** | *(Isi NIM)* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `GameEngine`, `Tickable`, Game Loop & Concurrency, Sistem Skor & Timer, Menu Utama, dan `GameFrame`. |
 
 ---
 
@@ -81,7 +81,7 @@ java -cp bin Main
 
 | Kode | Nama Fitur | Status Milestone 1 | Target Milestone 2 |
 | :---: | :--- | :---: | :--- |
-| **F00** | Inisialisasi Permainan, Validasi Map (14×10) & Restart | Skeleton (`GameWorld`, `GameMap`, `red_mountain.txt`) | Implementasi penuh pemuatan map, validasi jalur, dan reset state |
+| **F00** | Inisialisasi Permainan, Validasi Map (14×10) & Restart | Skeleton (`GameWorld`, `GameEngine`, `GameMap`, `red_mountain.txt`) | Implementasi penuh pemuatan map, validasi jalur, dan `restart()` |
 | **F01** | Player (Pergerakan, Nyawa, Respawn 1.5s Invulnerable, Interaksi Bomb) | Skeleton (`Player.java`) | Implementasi kontrol real-time, kolisi, dan respawn |
 | **F02** | Bomb (`NormalBomb`, `PumpedBomb`, `RemoteBomb` & Detonasi) | Skeleton (`Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`) | Implementasi fuse real-time, chain reaction, dan aksi pasang/detonate |
 | **F03** | Explosion (Penyebaran 4 Arah, Durasi 0.5s, Penghancuran Block) | Skeleton (`Explosion.java`) | Implementasi raycasting ledakan terhadap block, player, dan enemy |
@@ -89,6 +89,6 @@ java -cp bin Main
 | **F05** | Enemy (`NormalEnemy` Patrol/Chase & `Boss` Hades Red Mountain) | Skeleton (`NormalEnemy.java`, `Boss.java`) | Implementasi AI Patrol/Chase dan 4 pola serangan Boss Hades + Warning |
 | **F06** | Power-Up (`Bomb Up`, `Fire Up`, `Speed Up`, `Remote Detonator`, `Heart`) | Skeleton (`PowerUp.java`, `PowerUpType.java`) | Implementasi efek stat permanen dan jaminan minimal 1 Remote Detonator |
 | **F07** | Map & Mekanisme Lingkungan Red Mountain (`LavaTile` Siklus Erupsi) | Layout `config/red_mountain.txt` & `GameMap.java` | Implementasi siklus Lava Tile (`DORMANT` 3s → `WARNING` 1s → `ERUPTING`) |
-| **F08** | Score (Normal Enemy 100, Boss 500, Bonus Nyawa 100/nyawa, Timer 10/detik) | Skeleton atribut | Implementasi kalkulasi skor aktif dan bonus saat `WIN` |
-| **F09** | Game Flow (Menu Utama, Game State, Concurrency Game Process, Pause) | Skeleton (`GameState.java`, `Tickable.java`, `GameFrame.java`) | Implementasi multithreading/concurrency loop, Pause, dan layar Game Over |
+| **F08** | Score (Normal Enemy 100, Boss 500, Bonus Nyawa 100/nyawa, Timer 10/detik) | Skeleton (`GameWorld.getScore()`, `addScore()`, `GameEngine`) | Implementasi kalkulasi skor aktif dan bonus saat `WIN` |
+| **F09** | Game Flow (Menu Utama, Game State, Concurrency Game Process, Pause) | Skeleton (`GameState`, `GameEngine`, `Tickable`, `GameFrame`) | Implementasi multithreading/concurrency loop, `pause()`, `resume()`, dan Game Over |
 | **B01** | Bonus GUI (Java Swing) | Skeleton (`GameFrame.java`, `Main.java`) | Rendering grid, HUD (Nyawa, Skor, Timer, Jenis Bomb), dan layar Menu |
