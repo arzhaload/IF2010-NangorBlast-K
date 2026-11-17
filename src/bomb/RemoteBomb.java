@@ -1,4 +1,5 @@
-package bomb; 
+package bomb;
+
 import core.Position;
 import player.Player;
 
@@ -8,13 +9,13 @@ public class RemoteBomb extends Bomb {
         super(position, BombType.REMOTE, owner, Double.POSITIVE_INFINITY, playerBlastRange);
     }
 
-    @Override 
-    public int getBossDamage() { 
-        return 1; 
+    @Override
+    public int getBossDamage() {
+        return 1;
     }
 
-    @Override 
-    public boolean canDestroyReinforcedBlock() { 
-        return false; 
+    @Override
+    public boolean canDestroyReinforcedBlock() {
+        return false;
     }
 }

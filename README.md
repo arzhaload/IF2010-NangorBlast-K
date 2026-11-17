@@ -15,6 +15,7 @@
 │   ├── Main.java              # Entry point program
 │   ├── core/                  # Kelas & tipe dasar (Entity, Tile, Position, Direction, GameState)
 │   ├── map/                   # Pengelolaan & validasi peta permainan (GameMap)
+│   ├── block/                 # Hirarki Block (Block, IndestructibleBlock, DestructibleBlock, ReinforcedBlock)
 │   ├── damageable/            # Kontrak entitas yang dapat menerima damage (Damageable)
 │   ├── player/                # Implementasi Player (Deeper)
 │   ├── bomb/                  # Hirarki Bomb (Bomb, BombType, NormalBomb, PumpedBomb, RemoteBomb)
@@ -69,7 +70,7 @@ java -cp bin Main
 
 | No | Nama Anggota | NIM | Peran & Modul Tanggung Jawab |
 | :-: | :--- | :---: | :--- |
-| 1 | **Cecilia Maura** | *(Isi NIM)* | **Core & Map (`core`, `map`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, Validasi Peta, dan Mekanisme Lingkungan Red Mountain (`LavaTile`, `Block`). |
+| 1 | **Cecilia Maura** | *(Isi NIM)* | **Core, Map & Block (`core`, `map`, `block`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, `Block` (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`), dan Mekanisme Lingkungan Red Mountain (`LavaTile`). |
 | 2 | **Kezia J. Manik** | *(Isi NIM)* | **Player, Bomb, Explosion & Power-Up (`player`, `bomb`, `explosion`, `powerup`, `damageable`)**: `Player`, `Damageable`, `Bomb` (`NormalBomb`, `PumpedBomb`, `RemoteBomb`), `Explosion`, dan `PowerUp`. |
 | 3 | **Arzha** | *(Isi NIM)* | **Enemy & Boss (`enemy`)**: `NormalEnemy` (perilaku *Patrol* & *Chase* jarak 3 tile) dan `Boss` (**Hades**: 2 fase, 4 pola serangan *Heavy Punch*, *Spin Attack*, *Beam Attack*, *Ground Slam*). |
 | 4 | **Muhammad Rafi** | *(Isi NIM)* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `Tickable`, Game Loop & Concurrency, Sistem Skor & Timer, Menu Utama, dan `GameFrame`. |
@@ -84,7 +85,7 @@ java -cp bin Main
 | **F01** | Player (Pergerakan, Nyawa, Respawn 1.5s Invulnerable, Interaksi Bomb) | Skeleton (`Player.java`) | Implementasi kontrol real-time, kolisi, dan respawn |
 | **F02** | Bomb (`NormalBomb`, `PumpedBomb`, `RemoteBomb` & Detonasi) | Skeleton (`Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`) | Implementasi fuse real-time, chain reaction, dan aksi pasang/detonate |
 | **F03** | Explosion (Penyebaran 4 Arah, Durasi 0.5s, Penghancuran Block) | Skeleton (`Explosion.java`) | Implementasi raycasting ledakan terhadap block, player, dan enemy |
-| **F04** | Block (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`) | Skeleton Dasar (`Tile.java`) | Implementasi sub-class Block dan probabilitas drop Power-Up 30% |
+| **F04** | Block (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`) | Skeleton (`Block`, `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`) | Integrasi penghancuran block dengan Explosion dan drop Power-Up 30% |
 | **F05** | Enemy (`NormalEnemy` Patrol/Chase & `Boss` Hades Red Mountain) | Skeleton (`NormalEnemy.java`, `Boss.java`) | Implementasi AI Patrol/Chase dan 4 pola serangan Boss Hades + Warning |
 | **F06** | Power-Up (`Bomb Up`, `Fire Up`, `Speed Up`, `Remote Detonator`, `Heart`) | Skeleton (`PowerUp.java`, `PowerUpType.java`) | Implementasi efek stat permanen dan jaminan minimal 1 Remote Detonator |
 | **F07** | Map & Mekanisme Lingkungan Red Mountain (`LavaTile` Siklus Erupsi) | Layout `config/red_mountain.txt` & `GameMap.java` | Implementasi siklus Lava Tile (`DORMANT` 3s → `WARNING` 1s → `ERUPTING`) |

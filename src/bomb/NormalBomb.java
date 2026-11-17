@@ -1,4 +1,5 @@
-package bomb; 
+package bomb;
+
 import core.Position;
 import player.Player;
 
@@ -7,12 +8,12 @@ public class NormalBomb extends Bomb {
         super(position, BombType.NORMAL, owner, 3.0, playerBlastRange);
     }
 
-    @Override 
+    @Override
     public int getBossDamage() {
-        return 1; 
+        return 1;
     }
 
-    @Override 
+    @Override
     public boolean canDestroyReinforcedBlock() {
         return false;
     }

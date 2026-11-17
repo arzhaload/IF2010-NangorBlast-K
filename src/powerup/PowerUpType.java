@@ -7,13 +7,13 @@ public enum PowerUpType {
     REMOTE_DETONATOR('r'),
     HEART('h');
 
-    private final char symbol; 
+    private final char symbol;
 
-    PowerUpType(char symbol) { 
+    PowerUpType(char symbol) {
         this.symbol = symbol;
     }
 
-    public char getSymbol() { 
+    public char getSymbol() {
         return symbol;
     }
 }

@@ -1,4 +1,5 @@
 package core;
+
 public enum GameState {
     MENU,
     PLAYING,
@@ -6,11 +7,11 @@ public enum GameState {
     WIN,
     LOSE;
 
-    public boolean isActiveGameplay(){
+    public boolean isActiveGameplay() {
         return this == PLAYING;
     }
 
-    public boolean isGameOver(){
+    public boolean isGameOver() {
         return this == WIN || this == LOSE;
     }
 }

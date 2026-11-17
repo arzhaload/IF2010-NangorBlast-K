@@ -1,4 +1,5 @@
-package bomb; 
+package bomb;
+
 import core.Position;
 import player.Player;
 
@@ -7,13 +8,13 @@ public class PumpedBomb extends Bomb {
         super(position, BombType.PUMPED, owner, 4.5, Math.min(playerBlastRange + 2, 7));
     }
 
-    @Override 
+    @Override
     public int getBossDamage() {
-        return 2; 
+        return 2;
     }
 
-    @Override 
-    public boolean canDestroyReinforcedBlock() { 
-        return true; 
+    @Override
+    public boolean canDestroyReinforcedBlock() {
+        return true;
     }
 }

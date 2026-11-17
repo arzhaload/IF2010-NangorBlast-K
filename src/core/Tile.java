@@ -1,39 +1,49 @@
 package core;
 
 /**
- * Kelas abstrak dasar untuk seluruh tile pada grid Map (F04 - Block & F07 - Map).
+ * Kelas abstrak dasar untuk tile lantai/lingkungan pada grid Map (F07 - Map).
+ * Catatan: Entitas penghalang (`Block`: `IndestructibleBlock`,
+ * `DestructibleBlock`, `ReinforcedBlock`)
+ * sudah diimplementasikan terpisah di `package block` (`extends Entity`) sesuai
+ * F00.1 & F04.
  */
 public abstract class Tile {
     protected Position position;
 
-    public Tile(Position position){
+    public Tile(Position position) {
         this.position = position;
     }
 
-    public Position getPosition(){
+    public Position getPosition() {
         return position;
     }
 
-    public boolean isWalkable(){
+    public boolean isWalkable() {
         return true;
-        //defaultnya true
+        // defaultnya true
     }
 
-    //apakah tile menghentikan penyebaran ledakan
-    public boolean blocksExplosion(){
+    // apakah tile menghentikan penyebaran ledakan
+    public boolean blocksExplosion() {
         return false;
     }
 
     public abstract char getSymbol();
 
-    // TODO [Milestone 2 - F04 Block & F07.3.3 Mekanisme Lingkungan Red Mountain]:
-    // Buat kelas-kelas turunan dari Tile (di package `map` atau `block`) sesuai spesifikasi:
-    // 1. IndestructibleBlock ('#'): isWalkable() = false, blocksExplosion() = true, tidak bisa dihancurkan (F04.2.1).
-    // 2. DestructibleBlock ('D')  : isWalkable() = false selama aktif, blocksExplosion() = true, hancur terkena Explosion
-    //                               dan berpeluang 30% menghasilkan PowerUp acak (F04.2.2 & F06.3.7).
-    // 3. ReinforcedBlock ('R')    : hanya dapat dihancurkan oleh PumpedBomb (F04.2.3).
-    // 4. WalkableTile ('.')       : ruang kosong yang dapat dilalui Player dan Enemy.
-    // 5. ExitTile ('X')           : pintu keluar; memicu kondisi WIN jika dimasuki Player setelah seluruh Enemy & Boss kalah (F09.4.1).
-    // 6. LavaTile ('H')           : khusus Red Mountain (F07.3.3) — dapat dilalui (`isWalkable() = true`), memiliki siklus:
-    //                               DORMANT (3.0 detik) -> WARNING (1.0 detik, simbol '!') -> ERUPTING (memberi maks 1 damage ke Player) -> DORMANT.
+    // TODO [Milestone 2 - F07.2 & F07.3.3 Mekanisme Lingkungan Red Mountain]:
+    // Buat kelas-kelas turunan dari `Tile` (di package `map` atau `core`) untuk
+    // tile lingkungan:
+    // 1. WalkableTile ('.') : ruang lantai biasa yang dapat dilalui Player dan
+    // Enemy (`isWalkable() = true`).
+    // 2. ExitTile ('X') : pintu keluar; memicu kondisi WIN jika dimasuki Player
+    // setelah seluruh
+    // NormalEnemy & Boss Hades dikalahkan (F09.4.1).
+    // 3. LavaTile ('H') : khusus Red Mountain (F07.3.3) — dapat dilalui
+    // (`isWalkable() = true`),
+    // menjalankan siklus berulang secara real-time (implementasikan `Tickable`):
+    // - DORMANT (3.0 detik, simbol 'H')
+    // - WARNING (1.0 detik sebelum erupsi, tampilkan simbol peringatan '!')
+    // - ERUPTING (memberikan maksimal 1 damage nyawa ke Player yang berada di
+    // atasnya)
+    // - Kembali ke DORMANT setelah erupsi selesai.
 }
