@@ -70,10 +70,10 @@ java -cp bin Main
 
 | No | Nama Anggota | NIM | Peran & Modul Tanggung Jawab |
 | :-: | :--- | :---: | :--- |
-| 1 | **Cecilia Maura** | *(Isi NIM)* | **Core, Map & Block (`core`, `map`, `block`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, `Block` (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`), dan Mekanisme Lingkungan Red Mountain (`LavaTile`). |
-| 2 | **Kezia J. Manik** | *(Isi NIM)* | **Player, Bomb, Explosion & Power-Up (`player`, `bomb`, `explosion`, `powerup`, `damageable`)**: `Player`, `Damageable`, `Bomb` (`NormalBomb`, `PumpedBomb`, `RemoteBomb`), `Explosion`, dan `PowerUp`. |
-| 3 | **Arzha** | *(Isi NIM)* | **Enemy & Boss (`enemy`)**: `NormalEnemy` (perilaku *Patrol* & *Chase* jarak 3 tile) dan `Boss` (**Hades**: 2 fase, 4 pola serangan *Heavy Punch*, *Spin Attack*, *Beam Attack*, *Ground Slam*). |
-| 4 | **Muhammad Rafi** | *(Isi NIM)* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `GameEngine`, `Tickable`, Game Loop & Concurrency, Sistem Skor & Timer, Menu Utama, dan `GameFrame`. |
+| 1 | **Cecilia Maura Ciptami Paskadina** | *18225049* | **Core, Map & Block (`core`, `map`, `block`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, `Block` (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`), dan Mekanisme Lingkungan Red Mountain (`LavaTile`). |
+| 2 | **Kezia Josephine Manik** | *18225001* | **Player, Bomb, Explosion & Power-Up (`player`, `bomb`, `explosion`, `powerup`, `damageable`)**: `Player`, `Damageable`, `Bomb` (`NormalBomb`, `PumpedBomb`, `RemoteBomb`), `Explosion`, dan `PowerUp`. |
+| 3 | **Ammar Zharif Fakhrudin** | *18225007* | **Enemy & Boss (`enemy`)**: `NormalEnemy` (perilaku *Patrol* & *Chase* jarak 3 tile) dan `Boss` (**Hades**: 2 fase, 4 pola serangan *Heavy Punch*, *Spin Attack*, *Beam Attack*, *Ground Slam*). |
+| 4 | **Muhammad Rafi Fadillah** | *18225115* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `GameEngine`, `Tickable`, Game Loop & Concurrency, Sistem Skor & Timer, Menu Utama, dan `GameFrame`. |
 
 ---
 
