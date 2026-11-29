@@ -127,8 +127,8 @@ public class Explosion extends Entity implements Tickable {
                     break;
                 }
 
-                // Destructible atau Reinforced Block masuk area, lalu ledakan berhenti di sini
-                area.add(p);
+                // Destructible atau Reinforced Block dihancurkan bila bisa, lalu ledakan berhenti di sini.
+                // Tile block tidak menjadi bagian dari area Explosion (F03.2.9).
                 if (block.canBeDestroyedBy(sourceType)) {
                     destroyBlock(world, block);
                 }
