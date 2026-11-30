@@ -57,7 +57,7 @@ public abstract class Bomb extends Entity implements Tickable {
     // Ubah bomb menjadi satu Explosion di tile yang sama
     private void explode(GameWorld world) {
         setActive(false);
-        world.addExplosion(new Explosion(getPosition(), blastRange, owner));
+        world.addExplosion(new Explosion(getPosition(), blastRange, owner, type, getBossDamage()));
         // Kembalikan satu kapasitas bomb ke pemiliknya (F01.2.5.3)
         if (owner != null) {
             owner.onBombFinished();
