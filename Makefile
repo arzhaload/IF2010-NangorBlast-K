@@ -6,6 +6,13 @@ SRC_DIR = src
 BIN_DIR = bin
 MAIN_CLASS = Main
 
+# Pemisah classpath berbeda di Windows (;) dan Linux/macOS (:)
+ifeq ($(OS),Windows_NT)
+	SEP = ;
+else
+	SEP = :
+endif
+
 SOURCES := $(shell find $(SRC_DIR) -name "*.java")
 
 .PHONY: all build compile run clean
@@ -16,11 +23,11 @@ build: compile
 
 compile:
 	@mkdir -p $(BIN_DIR)
-	$(JAVAC) -d $(BIN_DIR) $(SOURCES)
+	$(JAVAC) -cp "lib/*" -d $(BIN_DIR) $(SOURCES)
 	@echo "Build selesai! File .class tersimpan di folder $(BIN_DIR)/"
 
 run: build
-	$(JAVA) -cp $(BIN_DIR) $(MAIN_CLASS)
+	$(JAVA) -cp "$(BIN_DIR)$(SEP)lib/*" $(MAIN_CLASS)
 
 clean:
 	rm -rf $(BIN_DIR)
