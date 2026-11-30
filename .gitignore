@@ -22,3 +22,6 @@ __MACOSX/
 *.pdf
 !doc/*.pdf
 !doc/**/*.pdf
+
+# Log permainan
+logs/
