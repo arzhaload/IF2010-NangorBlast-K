@@ -2,6 +2,7 @@ package powerup;
 
 import core.Entity;
 import core.Position;
+import player.Player;
 
 /**
  * Representasi item Power-Up pada peta permainan (F06 - Power-Up).
@@ -18,14 +19,21 @@ public class PowerUp extends Entity {
         return type;
     }
 
-    // TODO [Milestone 2 - F06.2 & F06.3 Aturan Power-Up]:
-    // 1. Ketika Player memasuki tile dengan `position` yang sama dan `isActive() ==
-    // true`:
-    // - Berikan efek `type` ke Player (`BOMB_UP`, `FIRE_UP`, `SPEED_UP`,
-    // `REMOTE_DETONATOR`, `HEART`).
-    // - Nonaktifkan/hapus Power-Up dari map (`setActive(false)`).
-    // 2. Power-Up TIDAK dapat diambil oleh Enemy (F06.3.3) dan TIDAK hancur terkena
-    // Explosion (F03.2.3).
+    /**
+     * Berikan efek Power-Up ke Player lalu hilangkan dari map. Hanya Player yang
+     * memanggil ini (lihat Player.move), sehingga Enemy tidak bisa mengambil
+     * Power-Up (F06.3.3). Power-Up juga tidak hancur terkena Explosion (F03.2.3).
+     *
+     * @return true jika Power-Up berhasil diambil
+     */
+    public boolean applyTo(Player player) {
+        if (!isActive()) {
+            return false;
+        }
+        player.applyPowerUp(type);
+        setActive(false);
+        return true;
+    }
 
     @Override
     public char getSymbol() {
