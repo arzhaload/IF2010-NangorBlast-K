@@ -47,6 +47,7 @@ public class GameMap implements Tickable {
     private final List<Block> blocks = new ArrayList<>();
     private final List<LavaTile> lavaTiles = new ArrayList<>();
     private final List<Position> enemySpawns = new ArrayList<>();
+    private final List<PowerUp> initialPowerUps = new ArrayList<>();
     private Position playerSpawn;
     private Position bossSpawn;
     private Position exitPosition;
@@ -85,7 +86,22 @@ public class GameMap implements Tickable {
         } catch (IOException e) {
             throw new InvalidMapException("File map tidak bisa dibaca (" + filePath + ")", e);
         }
+        loadFromLines(lines, random);
+    }
 
+    /**
+     * Muat dan validasi peta dari daftar baris karakter (dipakai baik oleh
+     * loadMap maupun fitur Bonus B03 Map Maker agar aturan validasinya tunggal).
+     */
+    public void loadFromLines(List<String> rawLines) {
+        loadFromLines(rawLines, new Random());
+    }
+
+    public void loadFromLines(List<String> rawLines, Random random) {
+        if (rawLines == null) {
+            throw new InvalidMapException("Data map kosong");
+        }
+        List<String> lines = new ArrayList<>(rawLines);
         // Buang baris kosong di akhir file, yang biasanya muncul tanpa sengaja
         while (!lines.isEmpty() && lines.get(lines.size() - 1).trim().isEmpty()) {
             lines.remove(lines.size() - 1);
@@ -114,10 +130,111 @@ public class GameMap implements Tickable {
         assignHiddenPowerUps(random);
     }
 
+    /**
+     * Validasi daftar baris map tanpa melempar exception; mengembalikan daftar
+     * pesan kesalahan yang jelas (kosong jika valid). Dipakai Map Maker untuk
+     * menampilkan seluruh pelanggaran aturan F00.3, F07.1, dan F07.3.3 sekaligus.
+     */
+    public static List<String> validateLines(List<String> rawLines) {
+        List<String> errors = new ArrayList<>();
+        if (rawLines == null) {
+            errors.add("Data map kosong.");
+            return errors;
+        }
+        List<String> lines = new ArrayList<>(rawLines);
+        while (!lines.isEmpty() && lines.get(lines.size() - 1).trim().isEmpty()) {
+            lines.remove(lines.size() - 1);
+        }
+        if (lines.isEmpty()) {
+            errors.add("File map kosong.");
+            return errors;
+        }
+
+        GameMap probe = new GameMap();
+        probe.rows = lines.size();
+        probe.cols = lines.get(0).length();
+        probe.grid = new Tile[probe.rows][probe.cols];
+
+        boolean shapeOk = true;
+        for (int r = 0; r < probe.rows; r++) {
+            String line = lines.get(r);
+            if (line.length() != probe.cols) {
+                errors.add("Baris " + (r + 1) + " panjangnya " + line.length()
+                        + ", seharusnya " + probe.cols + ".");
+                shapeOk = false;
+            }
+        }
+        if (!shapeOk) {
+            return errors;
+        }
+
+        for (int r = 0; r < probe.rows; r++) {
+            String line = lines.get(r);
+            for (int c = 0; c < probe.cols; c++) {
+                try {
+                    probe.parseSymbol(line.charAt(c), r, c);
+                } catch (InvalidMapException e) {
+                    errors.add(e.getMessage());
+                }
+            }
+        }
+        if (!errors.isEmpty()) {
+            return errors;
+        }
+
+        errors.addAll(probe.collectValidationErrors());
+        return errors;
+    }
+
+    /**
+     * Kembalikan posisi target penting (Normal Enemy, Boss, Exit) yang tidak
+     * terjangkau dari spawn Player. Berguna untuk menyorot sel bermasalah di editor.
+     */
+    public static Set<Position> findUnreachableTargets(List<String> rawLines) {
+        Set<Position> unreachable = new HashSet<>();
+        if (rawLines == null || rawLines.size() != DEFAULT_ROWS) {
+            return unreachable;
+        }
+        GameMap probe = new GameMap();
+        probe.rows = DEFAULT_ROWS;
+        probe.cols = DEFAULT_COLS;
+        probe.grid = new Tile[DEFAULT_ROWS][DEFAULT_COLS];
+        for (int r = 0; r < DEFAULT_ROWS; r++) {
+            String line = rawLines.get(r);
+            if (line == null || line.length() != DEFAULT_COLS) {
+                return unreachable;
+            }
+            for (int c = 0; c < DEFAULT_COLS; c++) {
+                try {
+                    probe.parseSymbol(line.charAt(c), r, c);
+                } catch (InvalidMapException e) {
+                    return unreachable;
+                }
+            }
+        }
+        if (probe.playerSpawn == null) {
+            return unreachable;
+        }
+        Set<Position> reachable = probe.reachableFrom(probe.playerSpawn);
+        if (probe.bossSpawn != null && !reachable.contains(probe.bossSpawn)) {
+            unreachable.add(probe.bossSpawn);
+        }
+        if (probe.exitPosition != null && !reachable.contains(probe.exitPosition)) {
+            unreachable.add(probe.exitPosition);
+        }
+        for (Position e : probe.enemySpawns) {
+            if (!reachable.contains(e)) {
+                unreachable.add(e);
+            }
+        }
+        return unreachable;
+    }
+
     private void clearState() {
         blocks.clear();
         lavaTiles.clear();
         enemySpawns.clear();
+        initialPowerUps.clear();
         playerSpawn = null;
         bossSpawn = null;
         exitPosition = null;
@@ -173,6 +290,26 @@ public class GameMap implements Tickable {
                 bossSpawnCount++;
                 grid[r][c] = new WalkableTile(pos);
                 break;
+            case '+':
+                initialPowerUps.add(PowerUpFactory.create(PowerUpType.BOMB_UP, pos));
+                grid[r][c] = new WalkableTile(pos);
+                break;
+            case 'f':
+                initialPowerUps.add(PowerUpFactory.create(PowerUpType.FIRE_UP, pos));
+                grid[r][c] = new WalkableTile(pos);
+                break;
+            case 's':
+                initialPowerUps.add(PowerUpFactory.create(PowerUpType.SPEED_UP, pos));
+                grid[r][c] = new WalkableTile(pos);
+                break;
+            case 'r':
+                initialPowerUps.add(PowerUpFactory.create(PowerUpType.REMOTE_DETONATOR, pos));
+                grid[r][c] = new WalkableTile(pos);
+                break;
+            case 'h':
+                initialPowerUps.add(PowerUpFactory.create(PowerUpType.HEART, pos));
+                grid[r][c] = new WalkableTile(pos);
+                break;
             default:
                 throw new InvalidMapException("Simbol '" + symbol + "' tidak dikenal di baris " + (r + 1)
                         + ", kolom " + (c + 1));
@@ -190,6 +327,12 @@ public class GameMap implements Tickable {
     private void assignHiddenPowerUps(Random random) {
         List<DestructibleBlock> destructibles = new ArrayList<>();
         boolean hasRemote = false;
+        for (PowerUp initial : initialPowerUps) {
+            if (initial.getType() == PowerUpType.REMOTE_DETONATOR) {
+                hasRemote = true;
+                break;
+            }
+        }
 
         for (Block block : blocks) {
             if (block instanceof DestructibleBlock) {
@@ -211,38 +354,51 @@ public class GameMap implements Tickable {
     }
 
     // ------------------------------------------------------------------
-    // Validasi (F00.3)
+    // Validasi (F00.3, F07.1, F07.3.3)
     // ------------------------------------------------------------------
 
     /**
-     * Periksa aturan F00.3. Kalau ada yang dilanggar, lempar InvalidMapException
-     * berisi alasan yang jelas.
+     * Periksa aturan F00.3, F07.1, dan F07.3.3. Kalau ada yang dilanggar, lempar
+     * InvalidMapException berisi alasan yang jelas.
      *
      * @return true jika map valid (selain itu exception dilempar)
      */
     public boolean validateMap() {
-        // 1. Ukuran wajib 14 x 10
+        List<String> errors = collectValidationErrors();
+        if (!errors.isEmpty()) {
+            throw new InvalidMapException(errors.get(0));
+        }
+        return true;
+    }
+
+    /**
+     * Kumpulkan seluruh pelanggaran aturan validasi map dalam urutan yang konsisten.
+     */
+    public List<String> collectValidationErrors() {
+        List<String> errors = new ArrayList<>();
+
+        // 1. Ukuran wajib 14 x 10 (F00.3.1, F07.1.1)
         if (cols != DEFAULT_COLS || rows != DEFAULT_ROWS) {
-            throw new InvalidMapException("Ukuran map " + cols + " x " + rows + ", seharusnya "
+            errors.add("Ukuran map " + cols + " x " + rows + ", seharusnya "
                     + DEFAULT_COLS + " x " + DEFAULT_ROWS);
         }
 
-        // 2. Jumlah spawn dan pintu keluar
+        // 2. Jumlah spawn dan pintu keluar (F00.3.2, F07.1.2)
         if (playerSpawnCount != 1) {
-            throw new InvalidMapException("Spawn Player 'P' ada " + playerSpawnCount + ", seharusnya 1");
+            errors.add("Spawn Player 'P' ada " + playerSpawnCount + ", seharusnya 1");
         }
         if (enemySpawns.size() != EXPECTED_ENEMY_SPAWNS) {
-            throw new InvalidMapException("Spawn Normal Enemy 'E' ada " + enemySpawns.size()
+            errors.add("Spawn Normal Enemy 'E' ada " + enemySpawns.size()
                     + ", seharusnya " + EXPECTED_ENEMY_SPAWNS);
         }
         if (bossSpawnCount != 1) {
-            throw new InvalidMapException("Spawn Boss 'B' ada " + bossSpawnCount + ", seharusnya 1");
+            errors.add("Spawn Boss 'B' ada " + bossSpawnCount + ", seharusnya 1");
         }
         if (exitCount != 1) {
-            throw new InvalidMapException("Pintu keluar 'X' ada " + exitCount + ", seharusnya 1");
+            errors.add("Pintu keluar 'X' ada " + exitCount + ", seharusnya 1");
         }
 
-        // F07.1.3 Setiap map wajib punya Indestructible Block dan Destructible Block
+        // 3. Keberadaan block (F07.1.3) dan mekanisme lingkungan Red Mountain (F07.1.4, F07.3.3)
         boolean hasIndestructible = false;
         boolean hasDestructible = false;
         for (Block block : blocks) {
@@ -252,35 +408,65 @@ public class GameMap implements Tickable {
                 hasDestructible = true;
             }
         }
-        if (!hasIndestructible || !hasDestructible) {
-            throw new InvalidMapException("Map wajib punya minimal satu Indestructible Block ('#') dan satu Destructible Block ('D')");
+        if (!hasIndestructible) {
+            errors.add("Map wajib punya minimal satu Indestructible Block ('#')");
+        }
+        if (!hasDestructible) {
+            errors.add("Map wajib punya minimal satu Destructible Block ('D')");
+        }
+        if (lavaTiles.isEmpty()) {
+            errors.add("Map Red Mountain wajib punya minimal satu Lava Tile ('H')");
         }
 
-        // 3. Semua spawn harus di tile walkable, bukan di bawah Block, dan tidak saling menumpuk
-        List<Position> spawns = new ArrayList<>(enemySpawns);
-        spawns.add(playerSpawn);
-        spawns.add(bossSpawn);
+        // 4. Semua spawn & exit harus di tile walkable, bukan di bawah Block, dan tidak saling menumpuk (F00.3.4)
+        List<Position> points = new ArrayList<>(enemySpawns);
+        if (playerSpawn != null) {
+            points.add(playerSpawn);
+        }
+        if (bossSpawn != null) {
+            points.add(bossSpawn);
+        }
+        if (exitPosition != null) {
+            points.add(exitPosition);
+        }
         Set<Position> seen = new HashSet<>();
-        for (Position spawn : spawns) {
-            if (!getTile(spawn.getY(), spawn.getX()).isWalkable() || findBlock(spawn) != null) {
-                throw new InvalidMapException("Spawn di (" + spawn.getX() + ", " + spawn.getY()
+        for (Position point : points) {
+            Tile tile = getTile(point.getY(), point.getX());
+            if (tile == null || !tile.isWalkable() || findBlock(point) != null) {
+                errors.add("Titik penting di (" + point.getX() + ", " + point.getY()
                         + ") tidak berada di tile yang bisa dilalui");
             }
-            if (!seen.add(spawn)) {
-                throw new InvalidMapException("Dua spawn menumpuk di (" + spawn.getX() + ", "
-                        + spawn.getY() + ")");
+            if (!seen.add(point)) {
+                errors.add("Dua titik spawn/exit menumpuk di (" + point.getX() + ", "
+                        + point.getY() + ")");
             }
         }
 
-        // 4. Player harus bisa mencapai Boss dan pintu keluar
-        Set<Position> reachable = reachableFrom(playerSpawn);
-        if (!reachable.contains(bossSpawn)) {
-            throw new InvalidMapException("Player tidak punya jalur ke area Boss");
+        // 5. Keterjangkauan jalur dari Player ke seluruh musuh, Boss, dan Exit (F00.3.5, F00.3.6)
+        if (playerSpawn != null && getTile(playerSpawn.getY(), playerSpawn.getX()) != null) {
+            Set<Position> reachable = reachableFrom(playerSpawn);
+            if (bossSpawn != null && !reachable.contains(bossSpawn)) {
+                errors.add("Player tidak punya jalur ke area Boss ('B')");
+            }
+            if (exitPosition != null && !reachable.contains(exitPosition)) {
+                errors.add("Player tidak punya jalur ke pintu keluar ('X')");
+            }
+            int unreachableEnemies = 0;
+            Position firstBlockedEnemy = null;
+            for (Position enemySpawn : enemySpawns) {
+                if (!reachable.contains(enemySpawn)) {
+                    unreachableEnemies++;
+                    if (firstBlockedEnemy == null) {
+                        firstBlockedEnemy = enemySpawn;
+                    }
+                }
+            }
+            if (unreachableEnemies > 0) {
+                errors.add("Ada " + unreachableEnemies + " Normal Enemy tidak terjangkau dari Player (mis. di ("
+                        + firstBlockedEnemy.getX() + ", " + firstBlockedEnemy.getY() + "))");
+            }
         }
-        if (!reachable.contains(exitPosition)) {
-            throw new InvalidMapException("Player tidak punya jalur ke pintu keluar");
-        }
-        return true;
+        return errors;
     }
 
     /**
@@ -383,5 +569,10 @@ public class GameMap implements Tickable {
 
     public List<LavaTile> getLavaTiles() {
         return Collections.unmodifiableList(lavaTiles);
+    }
+
+    /** Power-Up awal yang ditempatkan langsung di peta (mis. lewat B03 Map Maker). */
+    public List<PowerUp> getInitialPowerUps() {
+        return Collections.unmodifiableList(initialPowerUps);
     }
 }

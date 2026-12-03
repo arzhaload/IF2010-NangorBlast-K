@@ -55,6 +55,10 @@ public class GameEngine implements GameWorld {
     private double timeLeft;
     private GameState gameState;
 
+    // Sumber peta aktif agar restart() (F00.4) mengulang peta yang sama (default / kustom B03)
+    private String customMapPath;
+    private List<String> customMapLines;
+
     private final EventPublisher<GameEvent> events = new EventPublisher<>();
 
     private boolean bossRewarded;
@@ -79,14 +83,51 @@ public class GameEngine implements GameWorld {
     // ------------------------------------------------------------------
 
     /**
-     * Muat map, buat semua entitas, lalu masuk ke GameState.PLAYING.
+     * Muat map (default atau sumber kustom terakhir), buat semua entitas, lalu
+     * masuk ke GameState.PLAYING.
      *
      * @throws map.InvalidMapException jika map tidak valid (F00.3)
      */
     public synchronized void startNewGame() {
         GameMap newMap = new GameMap();
-        newMap.loadMap(resolveMapPath());
+        if (customMapLines != null) {
+            newMap.loadFromLines(customMapLines);
+        } else if (customMapPath != null) {
+            newMap.loadMap(customMapPath);
+        } else {
+            newMap.loadMap(resolveMapPath());
+        }
+        initializeWorld(newMap);
+    }
 
+    /**
+     * Mulai permainan dari file map tertentu (mis. hasil simpanan Bonus B03 Map Maker).
+     *
+     * @throws map.InvalidMapException jika file tidak terbaca atau map tidak valid
+     */
+    public synchronized void startNewGame(String mapPath) {
+        GameMap newMap = new GameMap();
+        newMap.loadMap(mapPath);
+        this.customMapPath = mapPath;
+        this.customMapLines = null;
+        initializeWorld(newMap);
+    }
+
+    /**
+     * Mulai permainan langsung dari daftar baris grid 14x10 (dipakai saat memainkan
+     * map kustom langsung dari Bonus B03 Map Maker).
+     *
+     * @throws map.InvalidMapException jika map tidak valid (F00.3)
+     */
+    public synchronized void startNewGame(List<String> mapLines) {
+        GameMap newMap = new GameMap();
+        newMap.loadFromLines(mapLines);
+        this.customMapLines = new ArrayList<>(mapLines);
+        this.customMapPath = null;
+        initializeWorld(newMap);
+    }
+
+    private void initializeWorld(GameMap newMap) {
         this.map = newMap;
         this.player = new Player(map.getPlayerSpawn());
 
@@ -108,6 +149,7 @@ public class GameEngine implements GameWorld {
         bombs.clear();
         explosions.clear();
         powerUps.clear();
+        powerUps.addAll(map.getInitialPowerUps());
 
         this.score = 0;
         this.timeLeft = INITIAL_TIMER;
