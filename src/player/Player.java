@@ -207,6 +207,10 @@ public class Player extends Entity implements Damageable, Tickable {
 
         Position target = getPosition().move(dir, 1);
         if (!canOccupy(world, target)) {
+            // B02 - Bomb Kick: melangkah ke tile berisi bomb berarti menendangnya
+            if (tryKick(world, target, dir)) {
+                moveCooldown = BASE_MOVE_INTERVAL / speed;
+            }
             return false;
         }
 
@@ -217,6 +221,16 @@ public class Player extends Entity implements Damageable, Tickable {
         // Memasuki tile Power-Up berarti langsung mengambilnya (F06.3.1)
         collectPowerUps(world);
         return true;
+    }
+
+    /** Tendang bomb diam di tile `target` ke arah `dir` (B02). */
+    private boolean tryKick(GameWorld world, Position target, Direction dir) {
+        for (Bomb bomb : world.getBombs()) {
+            if (bomb.isActive() && !bomb.isSliding() && bomb.getPosition().equals(target)) {
+                return bomb.kick(dir, world);
+            }
+        }
+        return false;
     }
 
     /**

@@ -5,6 +5,8 @@ import ui.ConsoleRenderer;
 import ui.KeyboardInput;
 import ui.InputSource;
 import ui.Renderer;
+import ui.SwingInput;
+import ui.SwingRenderer;
 
 /**
  * Titik masuk permainan. Versi CLI: menu utama (F09.1), lalu game loop (F09.3).
@@ -15,14 +17,25 @@ public class Main {
         boolean useAnsi = !"false".equals(System.getProperty("ansi"));
 
         // Coba input real-time (JLine). Jika bukan terminal sungguhan, pakai input per baris.
-        InputSource input = KeyboardInput.tryCreate();
-        boolean realTime = input != null;
-        if (!realTime) {
-            ConsoleInput console = new ConsoleInput(System.in);
-            console.start();
-            input = console;
+        boolean gui = args.length > 0 && "gui".equals(args[0]);
+        InputSource input;
+        Renderer renderer;
+        if (gui) {
+            // Bonus GUI: input dan tampilan lewat jendela Swing
+            SwingInput swingInput = new SwingInput();
+            input = swingInput;
+            renderer = new SwingRenderer(swingInput);
+        } else {
+            // Coba input real-time (JLine). Jika bukan terminal sungguhan, pakai input per baris.
+            input = KeyboardInput.tryCreate();
+            boolean realTime = input != null;
+            if (!realTime) {
+                ConsoleInput console = new ConsoleInput(System.in);
+                console.start();
+                input = console;
+            }
+            renderer = new ConsoleRenderer(useAnsi, realTime);
         }
-        Renderer renderer = new ConsoleRenderer(useAnsi, realTime);
 
         try {
             runMenu(input, renderer);
@@ -31,6 +44,10 @@ public class Main {
         }
         System.out.println();
         System.out.println("Sampai jumpa!");
+
+        if (gui) {
+            System.exit(0); // tutup jendela Swing juga
+        }
     }
 
     private static void runMenu(InputSource input, Renderer renderer) throws InterruptedException {
