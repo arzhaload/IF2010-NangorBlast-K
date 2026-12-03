@@ -31,4 +31,25 @@ public interface Screen {
 
     default void mousePressed(double x, double y) {
     }
+
+    /** Versi klik mouse dengan pembedaan tombol kanan (dipakai editor Map Maker). */
+    default void mousePressed(double x, double y, boolean rightButton) {
+        if (!rightButton) {
+            mousePressed(x, y);
+        }
+    }
+
+    default void mouseDragged(double x, double y, boolean rightButton) {
+    }
+
+    default void mouseReleased(double x, double y) {
+    }
+
+    default void mouseWheelMoved(int wheelRotation) {
+    }
+
+    /** True bila layar sedang menerima input teks bebas (menonaktifkan shortcut global seperti 'M'). */
+    default boolean capturesTextInput() {
+        return false;
+    }
 }

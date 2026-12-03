@@ -20,7 +20,8 @@ public class TitleScreen implements Screen {
     private static final String[] TILE_PATTERN = { "rock", "rock", "grate", "rock", "lava", "rock", "brick", "rock" };
 
     private final GameCanvas canvas;
-    private final MenuList menu = new MenuList(new String[] { "START GAME", "HOW TO PLAY", "EXIT" }, 300, 58, 16);
+    private final MenuList menu = new MenuList(new String[] { "START GAME", "MAP MAKER", "HOW TO PLAY", "EXIT" },
+            300, 50, 12);
     private final Fx embers = new Fx();
     private final Random random = new Random();
     private String message;
@@ -32,7 +33,7 @@ public class TitleScreen implements Screen {
 
     public TitleScreen(GameCanvas canvas) {
         this.canvas = canvas;
-        menu.layout(GameCanvas.WIDTH / 2.0, 330);
+        menu.layout(GameCanvas.WIDTH / 2.0, 308);
     }
 
     public void setMessage(String text) {
@@ -83,12 +84,12 @@ public class TitleScreen implements Screen {
             return;
         }
         if (code == KeyEvent.VK_ESCAPE) {
-            menu.select(2);
+            menu.select(3);
             Sound.play(Sound.Sfx.SELECT);
             return;
         }
         char c = e.getKeyChar();
-        if (c >= '1' && c <= '3') { // jalan pintas keyboard; tombol lain diabaikan (di GUI tidak perlu pesan "tidak valid")
+        if (c >= '1' && c <= '4') { // jalan pintas keyboard; tombol lain diabaikan (di GUI tidak perlu pesan "tidak valid")
             menu.select(c - '1');
             Sound.play(Sound.Sfx.CONFIRM);
             canvas.press(String.valueOf(c));
@@ -128,13 +129,13 @@ public class TitleScreen implements Screen {
             double shakeX = messageTime > 3.2 ? Math.sin(time * 70) * 5 : 0;
             g.setComposite(AlphaComposite.SrcOver.derive((float) a));
             float w = Art.textWidth(g, message, Art.font(16)) + 40;
-            Art.panel(g, GameCanvas.WIDTH / 2.0 - w / 2 + shakeX, 552, w, 40, 18, 240);
-            Art.outlinedText(g, message, Art.font(16), (float) (GameCanvas.WIDTH / 2.0 + shakeX), 578, 0,
+            Art.panel(g, GameCanvas.WIDTH / 2.0 - w / 2 + shakeX, 562, w, 40, 18, 240);
+            Art.outlinedText(g, message, Art.font(16), (float) (GameCanvas.WIDTH / 2.0 + shakeX), 588, 0,
                     Theme.c(255, 150, 120), Art.OUTLINE, 3f);
             g.setComposite(AlphaComposite.SrcOver);
         }
 
-        Art.outlinedText(g, "Panah/W S pilih   -   Enter/klik untuk memilih   -   1 2 3 jalan pintas   -   M suara   -   F11 layar penuh",
+        Art.outlinedText(g, "Panah/W S pilih   -   Enter/klik untuk memilih   -   1 2 3 4 jalan pintas   -   M suara   -   F11 layar penuh",
                 Art.font(13), GameCanvas.WIDTH / 2f, GameCanvas.HEIGHT - 34, 0, Theme.c(255, 235, 210, 220),
                 Theme.c(0, 0, 0, 170), 3f);
         Art.outlinedText(g, "Kelompok K  -  IF2010 Pemrograman Berorientasi Objek 2026", Art.font(11),

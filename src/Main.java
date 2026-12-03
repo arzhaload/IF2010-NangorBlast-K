@@ -1,4 +1,6 @@
+import java.util.List;
 import engine.GameEngine;
+import engine.MapMakerController;
 import event.GameLogger;
 import ui.ConsoleInput;
 import ui.ConsoleRenderer;
@@ -7,6 +9,7 @@ import ui.InputSource;
 import ui.Renderer;
 import ui.SwingInput;
 import ui.SwingRenderer;
+import ui.gui.GameCanvas;
 
 /**
  * Titik masuk permainan. Versi CLI: menu utama (F09.1), lalu game loop (F09.3).
@@ -51,6 +54,7 @@ public class Main {
     }
 
     private static void runMenu(InputSource input, Renderer renderer) throws InterruptedException {
+        MapMakerController mapMakerController = new MapMakerController();
         boolean running = true;
         boolean invalidChoice = false;
         while (running) {
@@ -66,15 +70,22 @@ public class Main {
             }
             switch (choice.trim()) {
                 case "1":
-                    playGame(input, renderer);
+                    playGame(input, renderer, null);
                     break;
-                case "2":
+                case "2": {
+                    MapMakerController.Outcome outcome = renderer.openMapMaker(mapMakerController, input);
+                    if (outcome != null && outcome.playRequested && outcome.mapLines != null) {
+                        playGame(input, renderer, outcome.mapLines);
+                    }
+                    break;
+                }
+                case "3":
                     renderer.renderHowToPlay();
                     if (input.readLine() == null) {
                         running = false;
                     }
                     break;
-                case "3":
+                case "4":
                     running = false;
                     break;
                 default:
@@ -84,21 +95,32 @@ public class Main {
         }
     }
 
-    private static void playGame(InputSource input, Renderer renderer) throws InterruptedException {
-        GameEngine engine = new GameEngine();
-        engine.addSubscriber(new GameLogger());
-        try {
-            engine.startNewGame();
-        } catch (RuntimeException e) {
-            System.out.println("Gagal memulai game: " + e.getMessage());
-            System.out.println("Tekan Enter untuk kembali ke menu...");
-            input.readLine();
+    private static void playGame(InputSource input, Renderer renderer, List<String> customMapLines)
+            throws InterruptedException {
+        while (true) {
+            GameEngine engine = new GameEngine();
+            engine.addSubscriber(new GameLogger());
+            try {
+                if (customMapLines != null) {
+                    engine.startNewGame(customMapLines);
+                } else {
+                    engine.startNewGame();
+                }
+            } catch (RuntimeException e) {
+                System.out.println("Gagal memulai game: " + e.getMessage());
+                System.out.println("Tekan Enter untuk kembali ke menu...");
+                input.readLine();
+                return;
+            }
+            input.clear();
+            engine.start(input, renderer);
+            if (engine.getGameState().isGameOver()) {
+                String after = input.readLine();
+                if (GameCanvas.REPLAY_TOKEN.equals(after)) {
+                    continue;
+                }
+            }
             return;
-        }
-        input.clear();
-        engine.start(input, renderer);
-        if (engine.getGameState().isGameOver()) {
-            input.readLine();
         }
     }
 }

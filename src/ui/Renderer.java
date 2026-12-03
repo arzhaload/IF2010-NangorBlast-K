@@ -1,6 +1,7 @@
 package ui;
 
 import engine.GameWorld;
+import engine.MapMakerController;
 
 /**
  * Cara menampilkan permainan. ConsoleRenderer untuk terminal; GUI Swing nanti
@@ -17,4 +18,13 @@ public interface Renderer {
     void render(GameWorld world);
 
     void renderGameOver(GameWorld world);
+
+    /**
+     * Buka tampilan Bonus B03 Map Maker dan tunggu hingga pemain memilih kembali ke
+     * menu atau langsung memainkan map kustom yang valid.
+     */
+    default MapMakerController.Outcome openMapMaker(MapMakerController controller, InputSource input)
+            throws InterruptedException {
+        return MapMakerController.Outcome.backToMenu();
+    }
 }

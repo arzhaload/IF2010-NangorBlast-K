@@ -15,12 +15,14 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import engine.MapMakerController;
 import ui.SwingInput;
 
 /**
@@ -35,12 +37,14 @@ import ui.SwingInput;
 public class GameCanvas extends JPanel {
     public static final int WIDTH = 960;
     public static final int HEIGHT = 672;
+    public static final String REPLAY_TOKEN = "__REPLAY__";
     private static final double FADE_TIME = 0.22;
 
     private final SwingInput input;
     private final TitleScreen title;
     private final HowToScreen howTo;
     private final PlayScreen play;
+    private final MapMakerScreen mapMaker;
     private final AtomicReference<WorldSnapshot> latest = new AtomicReference<>();
 
     private Screen current;
@@ -58,6 +62,7 @@ public class GameCanvas extends JPanel {
         this.title = new TitleScreen(this);
         this.howTo = new HowToScreen(this);
         this.play = new PlayScreen(this);
+        this.mapMaker = new MapMakerScreen();
         this.current = title;
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
         setBackground(Color.BLACK);
@@ -92,13 +97,38 @@ public class GameCanvas extends JPanel {
             public void mousePressed(MouseEvent e) {
                 requestFocusInWindow();
                 Point2D p = toLogical(e.getX(), e.getY());
-                if (next == null && SwingUtilities.isLeftMouseButton(e)) {
-                    current.mousePressed(p.getX(), p.getY());
+                boolean left = SwingUtilities.isLeftMouseButton(e);
+                boolean right = SwingUtilities.isRightMouseButton(e);
+                if (next == null && (left || right)) {
+                    current.mousePressed(p.getX(), p.getY(), right);
+                }
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                Point2D p = toLogical(e.getX(), e.getY());
+                boolean left = SwingUtilities.isLeftMouseButton(e);
+                boolean right = SwingUtilities.isRightMouseButton(e);
+                if (next == null && (left || right)) {
+                    current.mouseDragged(p.getX(), p.getY(), right);
+                }
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                Point2D p = toLogical(e.getX(), e.getY());
+                if (next == null) {
+                    current.mouseReleased(p.getX(), p.getY());
                 }
             }
         };
         addMouseListener(mouse);
         addMouseMotionListener(mouse);
+        addMouseWheelListener(e -> {
+            if (next == null) {
+                current.mouseWheelMoved(e.getWheelRotation());
+            }
+        });
         addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent e) {
@@ -130,7 +160,15 @@ public class GameCanvas extends JPanel {
         switchTo(howTo);
     }
 
+    public void showMapMaker(MapMakerController controller,
+            CompletableFuture<MapMakerController.Outcome> future) {
+        input.clear();
+        mapMaker.openSession(controller, future);
+        switchTo(mapMaker);
+    }
+
     public void enterGame() {
+        playAgainPending.set(false);
         play.newGame();
         switchTo(play);
     }
@@ -166,11 +204,9 @@ public class GameCanvas extends JPanel {
         input.press(key);
     }
 
-    /** Untuk tombol "Main Lagi": kembali ke menu lalu langsung pilih Start Game. */
+    /** Untuk tombol "Main Lagi": ulangi map yang sama (default maupun map kustom B03). */
     void playAgain() {
-        playAgainPending.set(true);
-        input.press("x");
-        input.press("1");
+        input.press(REPLAY_TOKEN);
     }
 
     double time() {
@@ -221,7 +257,7 @@ public class GameCanvas extends JPanel {
                 frame.setExtendedState(max ? JFrame.NORMAL : JFrame.MAXIMIZED_BOTH);
             }
             e.consume();
-        } else if (e.getKeyCode() == KeyEvent.VK_M) {
+        } else if (e.getKeyCode() == KeyEvent.VK_M && !current.capturesTextInput()) {
             Sound.toggleMute();
             muteToast = 1.4;
             e.consume();

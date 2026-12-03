@@ -1,6 +1,8 @@
 package ui;
 
 import java.awt.Dimension;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -9,6 +11,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 
 import engine.GameWorld;
+import engine.MapMakerController;
 import ui.gui.Art;
 import ui.gui.GameCanvas;
 import ui.gui.WorldSnapshot;
@@ -107,12 +110,27 @@ public class SwingRenderer implements Renderer {
     public void renderInvalidMenuChoice() {
         liveWorld = null;
         inGame = false;
-        SwingUtilities.invokeLater(() -> canvas.showTitle("Pilihan tidak valid. Pilih 1, 2, atau 3."));
+        SwingUtilities.invokeLater(() -> canvas.showTitle("Pilihan tidak valid. Pilih 1, 2, 3, atau 4."));
     }
 
     @Override
     public void renderHowToPlay() {
         SwingUtilities.invokeLater(canvas::showHowTo);
+    }
+
+    @Override
+    public MapMakerController.Outcome openMapMaker(MapMakerController controller, InputSource input)
+            throws InterruptedException {
+        liveWorld = null;
+        inGame = false;
+        input.clear();
+        CompletableFuture<MapMakerController.Outcome> future = new CompletableFuture<>();
+        SwingUtilities.invokeLater(() -> canvas.showMapMaker(controller, future));
+        try {
+            return future.get();
+        } catch (ExecutionException e) {
+            return MapMakerController.Outcome.backToMenu();
+        }
     }
 
     @Override
