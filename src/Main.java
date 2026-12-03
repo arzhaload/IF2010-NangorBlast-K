@@ -2,40 +2,58 @@ import engine.GameEngine;
 import event.GameLogger;
 import ui.ConsoleInput;
 import ui.ConsoleRenderer;
+import ui.GameFrame;
 import ui.KeyboardInput;
 import ui.InputSource;
 import ui.Renderer;
-import ui.SwingInput;
-import ui.SwingRenderer;
+import ui.Sprites;
+
+import java.awt.GraphicsEnvironment;
+import javax.swing.SwingUtilities;
 
 /**
- * Titik masuk permainan. Versi CLI: menu utama (F09.1), lalu game loop (F09.3).
- * Matikan kode warna layar dengan opsi JVM -Dansi=false bila terminal menampilkan karakter aneh.
+ * Titik masuk permainan. Secara bawaan membuka GUI (menu utama, F09.1, lalu game
+ * loop F09.3). Jalankan dengan argumen --cli untuk versi terminal.
+ * Matikan kode warna layar CLI dengan opsi JVM -Dansi=false bila terminal menampilkan karakter aneh.
  */
 public class Main {
     public static void main(String[] args) throws InterruptedException {
+        boolean cli = args.length > 0 && "--cli".equals(args[0]);
+        if (!cli && GraphicsEnvironment.isHeadless()) {
+            System.out.println("Layar grafis tidak tersedia, memakai mode terminal.");
+            cli = true;
+        }
+        if (cli) {
+            runCli();
+        } else {
+            runGui();
+        }
+    }
+
+    private static void runGui() {
+        Sprites.preload(GameFrame.SPRITES);
+        SwingUtilities.invokeLater(() -> {
+            GameFrame frame = new GameFrame();
+            frame.setVisible(true);
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Versi terminal (CLI)
+    // ------------------------------------------------------------------
+
+    private static void runCli() throws InterruptedException {
         boolean useAnsi = !"false".equals(System.getProperty("ansi"));
 
         // Coba input real-time (JLine). Jika bukan terminal sungguhan, pakai input per baris.
-        boolean gui = args.length > 0 && "gui".equals(args[0]);
-        InputSource input;
-        Renderer renderer;
-        if (gui) {
-            // Bonus GUI: input dan tampilan lewat jendela Swing
-            SwingInput swingInput = new SwingInput();
-            input = swingInput;
-            renderer = new SwingRenderer(swingInput);
-        } else {
-            // Coba input real-time (JLine). Jika bukan terminal sungguhan, pakai input per baris.
-            input = KeyboardInput.tryCreate();
-            boolean realTime = input != null;
-            if (!realTime) {
-                ConsoleInput console = new ConsoleInput(System.in);
-                console.start();
-                input = console;
-            }
-            renderer = new ConsoleRenderer(useAnsi, realTime);
+        InputSource input = KeyboardInput.tryCreate();
+        boolean realTime = input != null;
+        if (!realTime) {
+            ConsoleInput console = new ConsoleInput(System.in);
+            console.start();
+            input = console;
         }
+        Renderer renderer = new ConsoleRenderer(useAnsi, realTime);
 
         try {
             runMenu(input, renderer);
@@ -44,10 +62,6 @@ public class Main {
         }
         System.out.println();
         System.out.println("Sampai jumpa!");
-
-        if (gui) {
-            System.exit(0); // tutup jendela Swing juga
-        }
     }
 
     private static void runMenu(InputSource input, Renderer renderer) throws InterruptedException {

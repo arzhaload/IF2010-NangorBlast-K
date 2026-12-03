@@ -1,30 +1,160 @@
 package ui;
 
 import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import java.awt.CardLayout;
+import java.awt.GraphicsDevice;
+import java.awt.KeyboardFocusManager;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
+/**
+ * Jendela utama permainan (F09). Berisi menu utama dan layar permainan, dan
+ * meneruskan input keyboard ke layar yang sedang tampil.
+ */
 public class GameFrame extends JFrame {
-    public GameFrame() {
-        this.setTitle("Red Mountain - Boss Hades");
-        this.setSize(800, 600);
-        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setLocationRelativeTo(null);
-        this.setResizable(false);
+    /** Semua sprite yang dipakai GUI; dimuat paralel sebelum jendela tampil. */
+    public static final List<String> SPRITES = Arrays.asList(
+            "01_indestructible_block", "02_destructible_block", "03_walkable_space", "05_stone_wall", "06_corner_wall",
+            "06_boss", "07_exit", "08_lava_tile", "09_explosion", "10_dormant", "11_warning", "12_erupting",
+            "13_power_up_bomb_up", "14_power_up_fire_up", "15_power_up_speed_up", "16_power_up_remote_detonator",
+            "17_power_up_heart",
+            "player/idle", "player/walk_1", "player/walk_2", "player/walk_3", "player/hurt", "player/jump",
+            "player/knockout", "player/face_idle", "player/face_happy", "player/face_angry", "player/face_surprised",
+            "monster/idle", "monster/walk_1", "monster/walk_2", "monster/walk_3", "monster/dizzy_face");
 
-        // TODO [Milestone 2 - F09 & B01 GUI]:
-        // 1. Hubungkan `GameFrame` dengan instance `engine.GameEngine`
-        // (`engine.GameWorld`).
-        // 2. Tambahkan panel Menu Utama: Start Game, How to Play, Exit (F09.1).
-        // 3. Tambahkan GamePanel untuk merender grid 14x10 tile (Player, NormalEnemy,
-        // Boss Hades, Block, Bomb, Explosion, LavaTile, PowerUp).
-        // 4. Tambahkan HUD informasi permainan: Nyawa (lives), Score (`getScore()`),
-        // Timer (`getTimer()`, mulai 300 detik),
-        // dan Jenis Bomb yang sedang dipilih (F02.3.3 & F09.3.5).
-        // 5. Pasang KeyListener / KeyBindings untuk input real-time:
-        // - Gerak: W/A/S/D
-        // - Pasang Bomb: misal B / Space
-        // - Pilih Bomb (Normal / Pumped / Remote): misal E / 1 / 2 / 3
-        // - Detonasi Remote Bomb: misal Q (F02.3.3)
-        // - Pause / Resume / Restart: misal P / Esc -> panggil `gameEngine.pause()`,
-        // `resume()`, atau `restart()` (F09.5 & F00.4)
+    private static final long REPEAT_WINDOW_MS = 50;
+
+    private final CardLayout cards = new CardLayout();
+    private final JPanel root = new JPanel(cards);
+    private final MenuPanel menu;
+    private final GamePanel game;
+    private Screen active;
+
+    private final Set<Integer> down = new HashSet<>();
+    private final Map<Integer, Long> lastRelease = new HashMap<>();
+
+    public GameFrame() {
+        setTitle("Nangor Blast - Red Mountain");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setMinimumSize(new java.awt.Dimension(640, 460));
+
+        menu = new MenuPanel(this);
+        game = new GamePanel(this);
+        root.add(menu, "menu");
+        root.add(game, "game");
+        setContentPane(root);
+        active = menu;
+
+        pack();
+        setLocationRelativeTo(null);
+
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(this::dispatch);
+        addWindowFocusListener(new WindowAdapter() {
+            @Override
+            public void windowLostFocus(WindowEvent e) {
+                down.clear();
+                active.focusLost();
+            }
+        });
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                game.shutdown();
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Navigasi layar
+    // ------------------------------------------------------------------
+
+    public void showMenu() {
+        game.shutdown();
+        menu.reset();
+        active = menu;
+        cards.show(root, "menu");
+    }
+
+    public void startGame() {
+        if (game.begin()) {
+            active = game;
+            cards.show(root, "game");
+        }
+    }
+
+    public void restartGame() {
+        startGame();
+    }
+
+    public void exit() {
+        game.shutdown();
+        dispose();
+        System.exit(0);
+    }
+
+    // ------------------------------------------------------------------
+    // Layar penuh (F11)
+    // ------------------------------------------------------------------
+
+    public void toggleFullscreen() {
+        GraphicsDevice device = getGraphicsConfiguration().getDevice();
+        boolean toFull = device.getFullScreenWindow() != this;
+        dispose();
+        setUndecorated(toFull);
+        if (toFull) {
+            device.setFullScreenWindow(this);
+        } else {
+            device.setFullScreenWindow(null);
+            setVisible(true);
+            setLocationRelativeTo(null);
+        }
+        setVisible(true);
+        toFront();
+        requestFocus();
+    }
+
+    // ------------------------------------------------------------------
+    // Keyboard
+    // ------------------------------------------------------------------
+
+    private boolean dispatch(KeyEvent e) {
+        if (!isActive()) return false;
+        int code = e.getKeyCode();
+        long now = System.currentTimeMillis();
+
+        if (e.getID() == KeyEvent.KEY_PRESSED) {
+            boolean repeat = down.contains(code)
+                    || now - lastRelease.getOrDefault(code, 0L) < REPEAT_WINDOW_MS;
+            down.add(code);
+            if (code == KeyEvent.VK_F11) {
+                if (!repeat) SwingUtilities.invokeLater(this::toggleFullscreen);
+                return true;
+            }
+            if (code == KeyEvent.VK_M) {
+                if (!repeat) {
+                    Sound.toggleMute();
+                    if (!Sound.isMuted()) Sound.play(Sound.Fx.CLICK);
+                }
+                return true;
+            }
+            active.key(code, true, repeat);
+            return true;
+        }
+        if (e.getID() == KeyEvent.KEY_RELEASED) {
+            down.remove(code);
+            lastRelease.put(code, now);
+            active.key(code, false, false);
+            return true;
+        }
+        return false;
     }
 }

@@ -1,146 +1,110 @@
 package ui;
 
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.ConcurrentLinkedDeque;
-import java.util.concurrent.LinkedBlockingQueue;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Input dari keyboard jendela Swing (bonus GUI).
- * keyPressed()/keyReleased() dipanggil di thread Swing (EDT), poll() dipanggil di
- * thread game loop, jadi semua antrean memakai koleksi yang thread-safe.
+ * InputSource untuk GUI Swing. Thread event Swing mengisi lewat press/release,
+ * thread game loop mengambil lewat poll() (lihat GameEngine.processInput).
  *
- * Berbeda dengan terminal, Swing tahu kapan tombol dilepas. Selama tombol gerak
- * ditahan, poll() terus memberi perintah gerak itu, jadi Player berjalan mulus
- * tanpa jeda auto-repeat keyboard dan langsung berhenti saat tombol dilepas.
+ * - Perintah sekali tekan (bom, pilih bom, pause, ...) masuk antrean.
+ * - Tombol arah yang ditahan terus menghasilkan perintah gerak, dibatasi
+ *   supaya satu pemanggilan poll() berulang tidak membuat loop tanpa akhir.
+ * - Pelepasan tombol ditunda sebentar: Linux (X11) mengirim pasangan
+ *   release+press palsu saat tombol ditahan, dan itu tidak boleh dianggap
+ *   ketukan baru (akibatnya pemain melangkah lebih dari yang diinginkan).
  */
-public class SwingInput extends KeyAdapter implements InputSource {
-    private final BlockingQueue<String> keys = new LinkedBlockingQueue<>();
-    private final ConcurrentLinkedDeque<Command> pending = new ConcurrentLinkedDeque<>();
-    private final Deque<Command> held = new ArrayDeque<>(); // tombol gerak yang sedang ditahan, terbaru di akhir
-    private Command fromHeld; // perintah terakhir yang berasal dari tombol yang ditahan (hanya thread game loop)
-    private final java.util.Map<Command, Long> releasedAt = new java.util.EnumMap<>(Command.class); // hanya EDT
+public class SwingInput implements InputSource {
+    private static final long HELD_GAP_NS = 20_000_000L;      // 20 ms
+    private static final long RELEASE_DEBOUNCE_NS = 45_000_000L; // 45 ms
+
+    private final Deque<Command> queue = new ArrayDeque<>();
+    private final List<Command> held = new ArrayList<>();
+    private final Map<Command, Long> pendingRelease = new EnumMap<>(Command.class);
+    private Command tap;
+    private long lastHeldEmit;
+    private boolean lastFromHeld;
+
+    /** Tombol ditekan. Perintah gerak: ketukan sekali + tahan. */
+    public synchronized void press(Command c) {
+        if (c.isMovement()) {
+            boolean alreadyHeld = held.contains(c);
+            pendingRelease.remove(c);
+            if (alreadyHeld) {
+                held.remove(c); // pindahkan ke posisi terbaru (arah terakhir menang)
+                held.add(c);
+                return;
+            }
+            held.add(c);
+            tap = c;
+        } else {
+            queue.addLast(c);
+        }
+    }
+
+    public synchronized void release(Command c) {
+        if (c.isMovement() && held.contains(c)) {
+            pendingRelease.put(c, System.nanoTime() + RELEASE_DEBOUNCE_NS);
+        }
+    }
 
     @Override
-    public void keyPressed(KeyEvent e) {
-        String key = toKeyName(e);
-        if (key == null) {
+    public synchronized Command poll() {
+        long now = System.nanoTime();
+        if (!pendingRelease.isEmpty()) {
+            pendingRelease.entrySet().removeIf(e -> {
+                if (now >= e.getValue()) {
+                    held.remove(e.getKey());
+                    return true;
+                }
+                return false;
+            });
+        }
+        lastFromHeld = false;
+        if (!queue.isEmpty()) {
+            return queue.pollFirst();
+        }
+        if (tap != null) {
+            Command c = tap;
+            tap = null;
+            return c;
+        }
+        if (!held.isEmpty() && now - lastHeldEmit >= HELD_GAP_NS) {
+            lastHeldEmit = now;
+            lastFromHeld = true;
+            return held.get(held.size() - 1);
+        }
+        return null;
+    }
+
+    @Override
+    public synchronized void pushBack(Command cmd) {
+        if (lastFromHeld) {
+            // Gerak dari tombol tahan akan dihasilkan lagi oleh poll(); jangan diantrekan
+            // supaya tidak ada langkah sisa setelah tombol dilepas.
             return;
         }
-        Command cmd = KeyboardInput.toCommand(key);
-        if (cmd != null && cmd.isMovement()) {
-            boolean repeat;
-            synchronized (held) {
-                // Auto-repeat keyboard: tombol masih tercatat ditahan, atau baru "dilepas" beberapa
-                // milidetik lalu (di Linux auto-repeat mengirim pasangan lepas+tekan)
-                Long rel = releasedAt.get(cmd);
-                repeat = held.contains(cmd) || (rel != null && System.currentTimeMillis() - rel < 40);
-                held.remove(cmd);
-                held.addLast(cmd);
-            }
-            if (repeat) {
-                return; // tidak perlu antre lagi: poll() sudah memberi perintah gerak selama ditahan
-            }
-        }
-        keys.add(key);
-    }
-
-    @Override
-    public void keyReleased(KeyEvent e) {
-        String key = toKeyName(e);
-        Command cmd = key == null ? null : KeyboardInput.toCommand(key);
-        if (cmd != null && cmd.isMovement()) {
-            synchronized (held) {
-                held.remove(cmd);
-                releasedAt.put(cmd, System.currentTimeMillis());
-            }
-        }
-    }
-
-    /** Lepas semua tombol gerak, misalnya saat jendela kehilangan fokus. */
-    public void releaseAll() {
-        synchronized (held) {
-            held.clear();
-        }
-        pending.removeIf(Command::isMovement);
-    }
-
-    /** Dipanggil tombol di layar (misalnya Start Game), sama seperti menekan tombol keyboard. */
-    public void press(String key) {
-        keys.add(key);
-    }
-
-    // Ubah tombol Swing ke nama yang sama dengan KeyboardInput ("w", "up", " ", ...)
-    private static String toKeyName(KeyEvent e) {
-        switch (e.getKeyCode()) {
-            case KeyEvent.VK_UP:
-                return "up";
-            case KeyEvent.VK_DOWN:
-                return "down";
-            case KeyEvent.VK_LEFT:
-                return "left";
-            case KeyEvent.VK_RIGHT:
-                return "right";
-            default:
-                char c = e.getKeyChar();
-                return c == KeyEvent.CHAR_UNDEFINED ? null : String.valueOf(c);
-        }
-    }
-
-    @Override
-    public Command poll() {
-        String key;
-        while ((key = keys.poll()) != null) {
-            Command cmd = KeyboardInput.toCommand(key);
-            if (cmd != null) {
-                enqueue(cmd);
-            }
-        }
-        Command next = pending.poll();
-        fromHeld = null;
-        if (next == null) {
-            synchronized (held) {
-                next = held.peekLast(); // tombol gerak masih ditahan: terus berjalan
-            }
-            fromHeld = next;
-        }
-        return next;
-    }
-
-    // Tombol gerak yang ditahan cukup disimpan yang terbaru
-    private void enqueue(Command cmd) {
         if (cmd.isMovement()) {
-            Command last = pending.peekLast();
-            if (last != null && last.isMovement()) {
-                pending.pollLast();
-            }
+            tap = cmd;
+        } else {
+            queue.addFirst(cmd);
         }
-        pending.addLast(cmd);
     }
 
     @Override
-    public void pushBack(Command cmd) {
-        if (cmd == fromHeld) {
-            // Berasal dari tombol yang ditahan: tidak perlu disimpan, poll() berikutnya
-            // memberikannya lagi selama tombol masih ditahan. Dengan begitu Player
-            // berhenti tepat saat tombol dilepas.
-            fromHeld = null;
-            return;
-        }
-        pending.addFirst(cmd);
+    public String readLine() {
+        return null;
     }
 
     @Override
-    public String readLine() throws InterruptedException {
-        return keys.take();
-    }
-
-    @Override
-    public void clear() {
-        pending.clear();
-        keys.clear();
+    public synchronized void clear() {
+        queue.clear();
+        held.clear();
+        pendingRelease.clear();
+        tap = null;
     }
 }
