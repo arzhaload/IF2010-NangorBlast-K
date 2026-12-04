@@ -14,7 +14,7 @@ Permainan dapat dimainkan melalui **GUI Java Swing** (bawaan) maupun **terminal 
 ├── config/
 │   ├── red_mountain.txt       # Layout Map Type C: Red Mountain (14x10 tile)
 │   └── custom/                # Map buatan Map Maker (dibuat otomatis saat menyimpan)
-├── doc/                       # Class Diagram, pembagian tugas, buklet & log activity (PDF), catatan bonus (B01–B03)
+├── doc/                       # Pembagian tugas, buklet & log activity (PDF), catatan perilaku Boss
 ├── lib/
 │   └── jline-3.27.1-jdk8.jar  # Input keyboard real-time untuk mode terminal
 ├── src/
@@ -114,10 +114,10 @@ Kalahkan 5 Normal Enemy dan Boss Hades, lalu masuk ke pintu keluar sebelum waktu
 
 | No | Nama Anggota | NIM | Peran & Modul Tanggung Jawab |
 | :-: | :--- | :---: | :--- |
-| 1 | **Cecilia Maura Ciptami Paskadina** | *18225049* | **Core, Map & Block (`core`, `map`, `block`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, `Block` (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`), Mekanisme Lingkungan Red Mountain (`LavaTile`), dan **Bonus B01 GUI Swing**. |
-| 2 | **Kezia Josephine Manik** | *18225001* | **Player, Bomb, Explosion & Power-Up (`player`, `bomb`, `explosion`, `powerup`, `damageable`)**: `Player`, `Damageable`, `Bomb` (`NormalBomb`, `PumpedBomb`, `RemoteBomb`), `Explosion`, dan `PowerUp`. |
-| 3 | **Ammar Zharif Fakhrudin** | *18225007* | **Enemy & Boss (`enemy`)**: `NormalEnemy` (*Patrol* & *Chase* jarak 3 tile) dan `Boss` (**Hades**: 2 fase, 4 pola serangan), serta **Bonus B03 Map Maker**. |
-| 4 | **Muhammad Rafi Fadillah** | *18225115* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `GameEngine`, `Tickable`, Game Loop & Concurrency, Skor & Timer, Menu, CLI, **Bonus B02 Bomb Kick**, integrasi GUI–Map Maker, dan optimasi performa render. |
+| 1 | **Cecilia Maura Ciptami Paskadina** | *18225049* | **Core, Map & Block (`core`, `map`, `block`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, `Block` (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`), Mekanisme Lingkungan Red Mountain (`LavaTile`), dan **Bonus B01 GUI Swing** (desain UI, aset, dan tampilan GUI). |
+| 2 | **Kezia Josephine Manik** | *18225001* | **Player, Bomb, Explosion, Power-Up & Bonus B05 (`player`, `bomb`, `explosion`, `powerup`, `damageable`, `action`, `event`, `util`)**: `Player`, `Damageable`, `Bomb` (`NormalBomb`, `PumpedBomb`, `RemoteBomb`), `Explosion`, `PowerUp`, serta **Bonus B05 Design Pattern** (pola Observer dan Command, memakai Generics) berupa `PlayerAction` beserta turunannya, `EventPublisher<E>`, `Subscriber<E>`, `GameEvent`, `ScoreKeeper`, `GameLogger`, dan `Entities`. Kezia juga menyusun class diagram dan buklet. |
+| 3 | **Ammar Zharif Fakhrudin** | *18225007* | **Enemy & Boss (`enemy`)**: `NormalEnemy` (*Patrol* & *Chase* jarak 3 tile) dan `Boss` (**Hades**: 2 fase, 4 pola serangan), serta **Bonus B03 Map Maker**. Ammar juga menyiapkan repositori dan alur Git. |
+| 4 | **Muhammad Rafi Fadillah** | *18225115* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `GameEngine`, `Tickable`, Game Loop & Concurrency, Skor & Timer, Menu, CLI, GUI Swing awal (**B01**), **Bonus B02 Bomb Kick**, integrasi GUI buatan Cecilia dengan Map Maker dan Bomb Kick, area pertarungan 9×9 Hades, optimasi performa render, dan `SpecTest`. |
 
 ---
 
@@ -135,14 +135,15 @@ Kalahkan 5 Normal Enemy dan Boss Hades, lalu masuk ke pintu keluar sebelum waktu
 | **F07** | Lava Tile Red Mountain | ✅ Selesai | Siklus `DORMANT` 3 s → `WARNING` 1 s → `ERUPTING` |
 | **F08** | Score | ✅ Selesai | Enemy 100, Boss 500, bonus nyawa 100/nyawa, sisa waktu 10/detik |
 | **F09** | Game Flow & Concurrency | ✅ Selesai | Menu, state, game loop di thread terpisah, pause/resume, game over |
-| **B01** | Bonus GUI (Java Swing) | ✅ Selesai | Detail: [`doc/B01_GUI.md`](doc/B01_GUI.md) |
-| **B02** | Bonus Bomb Kick | ✅ Selesai | Detail: [`doc/B02_BombKick.md`](doc/B02_BombKick.md) |
-| **B03** | Bonus Map Maker | ✅ Selesai | GUI & CLI. Detail: [`doc/B03_MapMaker.md`](doc/B03_MapMaker.md) |
+| **B01** | Bonus GUI (Java Swing) | ✅ Selesai | GUI Swing berisi `GameFrame`, `MenuPanel`, `GamePanel`, `MapMakerPanel`, `CanvasPanel`, dan `GameSession`. GUI awal oleh Rafi, desain UI dan aset oleh Cecilia |
+| **B02** | Bonus Bomb Kick | ✅ Selesai | Bomb yang diam bisa ditendang lewat `Bomb.kick()` dan meluncur 1 tile tiap 0,08 detik sampai terhalang |
+| **B03** | Bonus Map Maker | ✅ Selesai | GUI & CLI dengan `MapDraft`, `MapStorage`, `MapMakerController`, dan `MapMakerPanel`. Map kustom disimpan di `config/custom/` |
+| **B05** | Bonus Design Pattern | ✅ Selesai | Observer (`EventPublisher<E>`, `Subscriber<E>`, `ScoreKeeper`, `GameLogger`), Command (`PlayerAction`), Strategy (`Renderer`, `InputSource`), State (`Screen`), Template Method (`CanvasPanel`), Facade (`MapMakerController`). Penjelasan lengkap ada di buklet |
 
 Catatan perilaku Boss: [`doc/Hades_Area9x9.md`](doc/Hades_Area9x9.md).
 
 ---
 
 ## Dokumen Milestone 2
-- Buklet: `doc/Booklet.pdf`
-- Log Activity: `doc/Log_Activity.pdf`
+- Buklet: `doc/K1_K_Buklet.pdf`
+- Log Activity: `doc/K1_K_LogAct.pdf`
