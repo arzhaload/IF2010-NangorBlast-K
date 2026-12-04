@@ -2,67 +2,111 @@
 
 **Nangor Blast** adalah permainan aksi-strategi berbasis *Bomberman* yang dikembangkan dalam bahasa Java untuk memenuhi Tugas Besar **IF2010 Pemrograman Berorientasi Objek (2026/2027)**. Pemain mengendalikan **Deeper** untuk menjelajahi kawasan **Red Mountain (Map Type C)**, menghancurkan penghalang, menghindari erupsi **Lava Tile**, mengalahkan 5 **Normal Enemy** serta **Boss Hades**, dan mencapai pintu keluar (**Exit**) sebelum batas waktu 300 detik habis.
 
+Permainan dapat dimainkan melalui **GUI Java Swing** (bawaan) maupun **terminal (CLI)**.
+
 ---
 
 ## Struktur Direktori Repository
 
 ```text
 .
+├── assets/                    # Gambar sprite (block, tile, power-up, boss, player/, monster/)
 ├── config/
-│   └── red_mountain.txt       # Konfigurasi layout Map Type C: Red Mountain (14x10 tile)
-├── doc/                       # Dokumen spesifikasi objek (Class Diagram), pembagian tugas, buklet (PDF)
+│   ├── red_mountain.txt       # Layout Map Type C: Red Mountain (14x10 tile)
+│   └── custom/                # Map buatan Map Maker (dibuat otomatis saat menyimpan)
+├── doc/                       # Class Diagram, pembagian tugas, buklet & log activity (PDF), catatan bonus (B01–B03)
+├── lib/
+│   └── jline-3.27.1-jdk8.jar  # Input keyboard real-time untuk mode terminal
 ├── src/
-│   ├── Main.java              # Entry point program
-│   ├── core/                  # Kelas & tipe dasar (Entity, Tile, Position, Direction, GameState)
-│   ├── map/                   # Pengelolaan & validasi peta permainan (GameMap)
-│   ├── block/                 # Hirarki Block (Block, IndestructibleBlock, DestructibleBlock, ReinforcedBlock)
-│   ├── damageable/            # Kontrak entitas yang dapat menerima damage (Damageable)
-│   ├── player/                # Implementasi Player (Deeper)
-│   ├── bomb/                  # Hirarki Bomb (Bomb, BombType, NormalBomb, PumpedBomb, RemoteBomb)
-│   ├── explosion/             # Mekanisme ledakan (Explosion)
-│   ├── powerup/               # Sistem item peningkatan kemampuan (PowerUp, PowerUpType)
-│   ├── enemy/                 # Musuh (NormalEnemy & Boss Hades)
-│   ├── engine/                # Game loop & world state (GameWorld, GameEngine, Tickable)
-│   └── ui/                    # Tampilan antarmuka permainan (GameFrame)
-├── Makefile                   # Otomatisasi build, run, dan clean
-└── README.md                  # Dokumentasi utama proyek
+│   ├── Main.java              # Entry point (GUI bawaan, --cli untuk terminal)
+│   ├── core/                  # Entity, Tile, Position, Direction, GameState
+│   ├── map/                   # GameMap, LavaTile, ExitTile, WalkableTile, MapDraft, MapStorage, InvalidMapException
+│   ├── block/                 # Block, IndestructibleBlock, DestructibleBlock, ReinforcedBlock
+│   ├── damageable/            # Damageable
+│   ├── player/                # Player (Deeper)
+│   ├── bomb/                  # Bomb, BombType, NormalBomb, PumpedBomb, RemoteBomb
+│   ├── explosion/             # Explosion
+│   ├── powerup/               # PowerUp, PowerUpType, PowerUpFactory
+│   ├── enemy/                 # NormalEnemy, Boss (Hades), AttackPattern
+│   ├── engine/                # GameWorld, GameEngine, Tickable, MapMakerController
+│   ├── action/                # PlayerAction dan turunannya (Move, PlaceBomb, Detonate, SelectBomb)
+│   ├── event/                 # EventPublisher, Subscriber, GameEvent, ScoreKeeper, GameLogger
+│   ├── util/                  # Entities
+│   └── ui/                    # GUI Swing (GameFrame, MenuPanel, GamePanel, MapMakerPanel, ...) dan CLI (ConsoleRenderer, ...)
+├── test/                      # SpecTest, KickTest, MapMakerTest (di luar src/, tidak ikut Makefile)
+├── Makefile                   # build, run, clean
+└── README.md
 ```
 
 ---
 
 ## Kebutuhan Sistem (Prerequisites)
-- **Java Development Kit (JDK)**: Versi 17 atau lebih baru (direkomendasikan JDK 21 / 25).
-- **GNU Make**: Untuk menjalankan otomatisasi melalui `Makefile` (opsional, dapat menggunakan perintah `javac` manual).
+- **Java Development Kit (JDK) 21** atau lebih baru.
+- **GNU Make** (opsional; bisa memakai perintah `javac` manual).
 
 ---
 
-## Tahapan Kompilasi dan Menjalankan Program
+## Kompilasi dan Menjalankan Program
 
-### 1. Menggunakan `Makefile` (Direkomendasikan)
-Buka terminal pada direktori root proyek, lalu jalankan:
+Semua perintah dijalankan dari **root repository** (supaya folder `assets/` dan `config/` terbaca).
 
+### 1. Menggunakan `Makefile` (direkomendasikan)
 ```bash
-# Kompilasi seluruh kode sumber Java ke dalam folder bin/
-make build
-
-# Kompilasi dan langsung jalankan program
-make run
-
-# Membersihkan hasil kompilasi (folder bin/ dan file .class)
-make clean
+make build     # kompilasi ke folder bin/
+make run       # kompilasi lalu jalankan GUI
+make clean     # hapus bin/ dan file .class
 ```
 
-### 2. Menggunakan Perintah `javac` & `java` Manual
-Jika tidak menggunakan `make`, jalankan perintah berikut dari direktori root proyek:
-
+### 2. Manual
 ```bash
-# 1. Buat direktori output bin/ dan kompilasi seluruh file .java
 mkdir -p bin
-javac -d bin $(find src -name "*.java")
+javac -cp "lib/*" -d bin $(find src -name "*.java")
 
-# 2. Jalankan program utama
-java -cp bin Main
+java -cp "bin:lib/*" Main          # GUI (bawaan)
+java -cp "bin:lib/*" Main --cli    # versi terminal
 ```
+Di Windows, ganti `:` dengan `;` pada classpath, misalnya `java -cp "bin;lib/*" Main`.
+
+Opsi tambahan:
+- `-Dnb.maxScale=1.0` — GUI paling ringan di layar besar/HiDPI (bawaan `1.3`; `2.0` lebih tajam tapi lebih berat).
+- `-Dansi=false` — matikan warna di mode terminal bila muncul karakter aneh.
+
+### 3. Menjalankan pengujian
+```bash
+make build
+mkdir -p /tmp/t
+javac -cp bin -d /tmp/t test/SpecTest.java test/KickTest.java test/MapMakerTest.java
+java -cp "bin:lib/*:/tmp/t" SpecTest       # uji spesifikasi engine
+java -cp "bin:lib/*:/tmp/t" KickTest       # uji Bomb Kick (B02)
+java -cp "bin:lib/*:/tmp/t" MapMakerTest   # uji Map Maker (B03)
+```
+
+---
+
+## Cara Bermain
+
+### Menu utama (GUI)
+**START GAME** · **MAP MAKER** · **HOW TO PLAY** · **EXIT** — pilih dengan panah/W S lalu Enter, klik mouse, atau tombol `1`–`4`.
+
+### Kontrol permainan
+| Aksi | Tombol |
+| :--- | :--- |
+| Gerak (berjalan ke arah bom = menendang bom) | `W` `A` `S` `D` |
+| Pasang bom | `B` / `Spasi` |
+| Pilih jenis bom (Normal / Pumped / Remote) | `1` `2` `3` |
+| Ledakkan Remote Bomb | `Q` |
+| Pause / lanjut | `Esc` / `P` |
+| Ulang permainan (saat pause) | `R` |
+| Suara / layar penuh | `M` / `F11` |
+
+### Misi
+Kalahkan 5 Normal Enemy dan Boss Hades, lalu masuk ke pintu keluar sebelum waktu 5:00 habis. Nyawa habis berarti kalah.
+
+### Tips Boss Hades
+- Hades hanya memulai serangan bila pemain berada di **area 9×9** di sekitarnya (garis putus-putus di papan).
+- Setiap serangan didahului **Warning 1 detik** (kotak merah). Menjauhlah dari area itu.
+- Hades **rentan selama 4 detik** setelah *Heavy Punch* atau *Spin Attack* — saat itulah ledakan bom memberi damage.
+- Pumped Bomb memberi 2× damage ke Boss.
 
 ---
 
@@ -70,25 +114,35 @@ java -cp bin Main
 
 | No | Nama Anggota | NIM | Peran & Modul Tanggung Jawab |
 | :-: | :--- | :---: | :--- |
-| 1 | **Cecilia Maura Ciptami Paskadina** | *18225049* | **Core, Map & Block (`core`, `map`, `block`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, `Block` (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`), dan Mekanisme Lingkungan Red Mountain (`LavaTile`). |
+| 1 | **Cecilia Maura Ciptami Paskadina** | *18225049* | **Core, Map & Block (`core`, `map`, `block`)**: `Entity`, `Tile`, `Position`, `Direction`, `GameState`, `GameMap`, `Block` (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`), Mekanisme Lingkungan Red Mountain (`LavaTile`), dan **Bonus B01 GUI Swing**. |
 | 2 | **Kezia Josephine Manik** | *18225001* | **Player, Bomb, Explosion & Power-Up (`player`, `bomb`, `explosion`, `powerup`, `damageable`)**: `Player`, `Damageable`, `Bomb` (`NormalBomb`, `PumpedBomb`, `RemoteBomb`), `Explosion`, dan `PowerUp`. |
-| 3 | **Ammar Zharif Fakhrudin** | *18225007* | **Enemy & Boss (`enemy`)**: `NormalEnemy` (perilaku *Patrol* & *Chase* jarak 3 tile) dan `Boss` (**Hades**: 2 fase, 4 pola serangan *Heavy Punch*, *Spin Attack*, *Beam Attack*, *Ground Slam*). |
-| 4 | **Muhammad Rafi Fadillah** | *18225115* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `GameEngine`, `Tickable`, Game Loop & Concurrency, Sistem Skor & Timer, Menu Utama, dan `GameFrame`. |
+| 3 | **Ammar Zharif Fakhrudin** | *18225007* | **Enemy & Boss (`enemy`)**: `NormalEnemy` (*Patrol* & *Chase* jarak 3 tile) dan `Boss` (**Hades**: 2 fase, 4 pola serangan), serta **Bonus B03 Map Maker**. |
+| 4 | **Muhammad Rafi Fadillah** | *18225115* | **Engine, Concurrency & UI (`engine`, `ui`, `Main`)**: `GameWorld`, `GameEngine`, `Tickable`, Game Loop & Concurrency, Skor & Timer, Menu, CLI, **Bonus B02 Bomb Kick**, integrasi GUI–Map Maker, dan optimasi performa render. |
 
 ---
 
-## Daftar Fitur dan Status Pengerjaan
+## Daftar Fitur dan Status Pengerjaan (Milestone 2)
 
-| Kode | Nama Fitur | Status Milestone 1 | Target Milestone 2 |
+| Kode | Nama Fitur | Status | Keterangan |
 | :---: | :--- | :---: | :--- |
-| **F00** | Inisialisasi Permainan, Validasi Map (14×10) & Restart | Skeleton (`GameWorld`, `GameEngine`, `GameMap`, `red_mountain.txt`) | Implementasi penuh pemuatan map, validasi jalur, dan `restart()` |
-| **F01** | Player (Pergerakan, Nyawa, Respawn 1.5s Invulnerable, Interaksi Bomb) | Skeleton (`Player.java`) | Implementasi kontrol real-time, kolisi, dan respawn |
-| **F02** | Bomb (`NormalBomb`, `PumpedBomb`, `RemoteBomb` & Detonasi) | Skeleton (`Bomb`, `NormalBomb`, `PumpedBomb`, `RemoteBomb`) | Implementasi fuse real-time, chain reaction, dan aksi pasang/detonate |
-| **F03** | Explosion (Penyebaran 4 Arah, Durasi 0.5s, Penghancuran Block) | Skeleton (`Explosion.java`) | Implementasi raycasting ledakan terhadap block, player, dan enemy |
-| **F04** | Block (`IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`) | Skeleton (`Block`, `IndestructibleBlock`, `DestructibleBlock`, `ReinforcedBlock`) | Integrasi penghancuran block dengan Explosion dan drop Power-Up 30% |
-| **F05** | Enemy (`NormalEnemy` Patrol/Chase & `Boss` Hades Red Mountain) | Skeleton (`NormalEnemy.java`, `Boss.java`) | Implementasi AI Patrol/Chase dan 4 pola serangan Boss Hades + Warning |
-| **F06** | Power-Up (`Bomb Up`, `Fire Up`, `Speed Up`, `Remote Detonator`, `Heart`) | Skeleton (`PowerUp.java`, `PowerUpType.java`) | Implementasi efek stat permanen dan jaminan minimal 1 Remote Detonator |
-| **F07** | Map & Mekanisme Lingkungan Red Mountain (`LavaTile` Siklus Erupsi) | Layout `config/red_mountain.txt` & `GameMap.java` | Implementasi siklus Lava Tile (`DORMANT` 3s → `WARNING` 1s → `ERUPTING`) |
-| **F08** | Score (Normal Enemy 100, Boss 500, Bonus Nyawa 100/nyawa, Timer 10/detik) | Skeleton (`GameWorld.getScore()`, `addScore()`, `GameEngine`) | Implementasi kalkulasi skor aktif dan bonus saat `WIN` |
-| **F09** | Game Flow (Menu Utama, Game State, Concurrency Game Process, Pause) | Skeleton (`GameState`, `GameEngine`, `Tickable`, `GameFrame`) | Implementasi multithreading/concurrency loop, `pause()`, `resume()`, dan Game Over |
-| **B01** | Bonus GUI (Java Swing) | Skeleton (`GameFrame.java`, `Main.java`) | Rendering grid, HUD (Nyawa, Skor, Timer, Jenis Bomb), dan layar Menu |
+| **F00** | Inisialisasi Permainan, Validasi Map (14×10) & Restart | ✅ Selesai | Muat & validasi map (ukuran, jumlah spawn, jalur BFS), `restart()` |
+| **F01** | Player | ✅ Selesai | Gerak real-time, kolisi, nyawa, respawn 1.5 s invulnerable |
+| **F02** | Bomb (Normal, Pumped, Remote) | ✅ Selesai | Fuse real-time, chain reaction, detonasi Remote |
+| **F03** | Explosion | ✅ Selesai | Penyebaran 4 arah, durasi 0.5 s, penghancuran block |
+| **F04** | Block | ✅ Selesai | Destructible / Reinforced / Indestructible, drop Power-Up 30% |
+| **F05** | Enemy & Boss Hades | ✅ Selesai | Patrol/Chase, 4 pola serangan + Warning, 2 fase, area 9×9 |
+| **F06** | Power-Up | ✅ Selesai | Bomb Up, Fire Up, Speed Up, Remote Detonator (dijamin ≥1), Heart |
+| **F07** | Lava Tile Red Mountain | ✅ Selesai | Siklus `DORMANT` 3 s → `WARNING` 1 s → `ERUPTING` |
+| **F08** | Score | ✅ Selesai | Enemy 100, Boss 500, bonus nyawa 100/nyawa, sisa waktu 10/detik |
+| **F09** | Game Flow & Concurrency | ✅ Selesai | Menu, state, game loop di thread terpisah, pause/resume, game over |
+| **B01** | Bonus GUI (Java Swing) | ✅ Selesai | Detail: [`doc/B01_GUI.md`](doc/B01_GUI.md) |
+| **B02** | Bonus Bomb Kick | ✅ Selesai | Detail: [`doc/B02_BombKick.md`](doc/B02_BombKick.md) |
+| **B03** | Bonus Map Maker | ✅ Selesai | GUI & CLI. Detail: [`doc/B03_MapMaker.md`](doc/B03_MapMaker.md) |
+
+Catatan perilaku Boss: [`doc/Hades_Area9x9.md`](doc/Hades_Area9x9.md).
+
+---
+
+## Dokumen Milestone 2
+- Buklet: `doc/Booklet.pdf`
+- Log Activity: `doc/Log_Activity.pdf`
