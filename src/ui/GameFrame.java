@@ -29,7 +29,7 @@ public class GameFrame extends JFrame {
             "17_power_up_heart",
             "player/idle", "player/walk_1", "player/walk_2", "player/walk_3", "player/hurt", "player/jump",
             "player/knockout", "player/face_idle", "player/face_happy", "player/face_angry", "player/face_surprised",
-            "stone", "bomb", "bomb_pumped", "bomb_remote", "monster/idle", "monster/walk_1", "monster/walk_2", "monster/walk_3", "monster/dizzy_face");
+            "stone", "bomb", "bomb_pumped", "bomb_remote", "bomb_remote_on", "monster/idle", "monster/walk_1", "monster/walk_2", "monster/walk_3", "monster/dizzy_face");
 
     private static final long REPEAT_WINDOW_MS = 50;
 

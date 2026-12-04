@@ -1,6 +1,6 @@
 # Aset yang dipakai game (GUI Maura + Map Maker + Bomb Kick)
 
-36 file, semuanya dipanggil oleh kode di src/ui/.
+37 file, semuanya dipanggil oleh kode di src/ui/.
 
 | File | Dipakai untuk |
 |---|---|
@@ -14,6 +14,6 @@
 | 10_dormant.png | latar menu utama |
 | 09_explosion.png | ledakan |
 | 13_power_up_bomb_up.png … 17_power_up_heart.png | 5 Power-Up |
-| bomb.png, bomb_pumped.png, bomb_remote.png | 3 jenis bom (papan + HUD) |
+| bomb.png, bomb_pumped.png, bomb_remote.png, bomb_remote_on.png | 3 jenis bom; bomb_remote_on = lampu Remote menyala (kedip) |
 | player/idle, walk_1-3, jump, hurt, knockout, face_* | Deeper (player) |
 | monster/idle, walk_1-3, dizzy_face | Normal Enemy (slime) |

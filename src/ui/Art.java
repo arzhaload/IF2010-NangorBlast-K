@@ -468,6 +468,9 @@ public final class Art {
     public static void bomb(Graphics2D g, double cx, double cy, double r, BombType type, double t) {
         // Pakai aset gambar bom (assets/bomb*.png) bila ada; bila tidak, digambar dengan bentuk
         String sprite = type == BombType.PUMPED ? "bomb_pumped" : type == BombType.REMOTE ? "bomb_remote" : "bomb";
+        if (type == BombType.REMOTE && ((int) (t * 3)) % 2 == 1 && Sprites.has("bomb_remote_on")) {
+            sprite = "bomb_remote_on";                             // lampu Remote menyala: kedip 3x per detik
+        }
         if (Sprites.has(sprite)) {
             double want = r * 2.75;                                // ukuran gambar (lebar = tinggi)
             double box = Math.max(8, Math.round(want / 6) * 6.0);  // dibulatkan supaya cache ukuran tidak membengkak
