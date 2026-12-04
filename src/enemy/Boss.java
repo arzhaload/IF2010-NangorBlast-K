@@ -37,6 +37,12 @@ public class Boss extends Entity implements Damageable, Tickable {
     public static final double VULNERABLE_WINDOW = 4.0;
     public static final double FIRST_ATTACK_DELAY = 3.0;
     public static final int ATTACK_DAMAGE = 1;
+    /**
+     * Area pertarungan Hades: kotak 9 x 9 berpusat di Hades (radius 4 tile).
+     * Hades hanya memulai serangan baru bila Player berada di dalam area ini
+     * (F05.3.1: serangan dipilih "sesuai kondisi dan jangkauannya").
+     */
+    public static final int ARENA_RADIUS = 4;
 
     private int health = MAX_HEALTH;
     private final int maxHealth = MAX_HEALTH;
@@ -162,7 +168,8 @@ public class Boss extends Entity implements Damageable, Tickable {
                 attackCooldown -= dt;
                 cooldownElapsed += dt;
                 isVulnerable = vulnerableAfterCooldown && cooldownElapsed < VULNERABLE_WINDOW;
-                if (attackCooldown <= 0) {
+                // Cooldown boleh habis, tetapi serangan baru menunggu Player masuk area 9 x 9
+                if (attackCooldown <= 0 && isInArena(world.getPlayer())) {
                     startWarning(world);
                 }
                 break;
@@ -229,6 +236,16 @@ public class Boss extends Entity implements Damageable, Tickable {
         vulnerableAfterCooldown = attackPattern.makesVulnerable();
         isVulnerable = vulnerableAfterCooldown;
         targetTiles = new ArrayList<>();
+    }
+
+    /** True bila Player hidup dan berada di area pertarungan 9 x 9 di sekitar Hades. */
+    public boolean isInArena(Player player) {
+        if (player == null || !player.isAlive()) {
+            return false;
+        }
+        int dx = Math.abs(player.getPosition().getX() - position.getX());
+        int dy = Math.abs(player.getPosition().getY() - position.getY());
+        return Math.max(dx, dy) <= ARENA_RADIUS;
     }
 
     /** Percepat Boss: serangan berikutnya dimulai pada update() berikutnya. */

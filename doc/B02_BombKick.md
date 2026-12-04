@@ -24,9 +24,7 @@ Spek F02: *"Bomb yang telah dipasang tidak dapat dipindahkan, kecuali melalui bo
 |---|---|
 | `bomb/Bomb.java` | field `slideDirection`, `slideTimer`; method `kick()`, `slide()`, `isBlocked()`, `stopSliding()`, `isSliding()`, `getSlideDirection()`, `getId()` (counter static); `update()` memanggil `slide()` setelah cek meledak |
 | `player/Player.java` | di `move()`: kalau `canOccupy` gagal → `tryKick()`; method baru `tryKick()` |
-| `ui/gui/WorldSnapshot.java` | `Thing` dapat `id`, `dx`, `dy` (bomb dilacak per identitas, bukan per posisi) |
-| `ui/gui/PlayScreen.java` | `bombBirth` di-key per id; `easeBombs()` animasi luncur mulus; efek "TENDANG!", debu, suara |
-| `ui/gui/HowToScreen.java` | teks kontrol: "jalan (ke bom = tendang)" |
+| `ui/GamePanel.java` | `syncBombs()`: posisi tampilan bomb dikejar dengan kecepatan tetap (1 tile per `SLIDE_INTERVAL`) sehingga meluncur mulus; efek "TENDANG!", percikan debu, suara |
 
 ## Konsep OOP yang bisa ditanya asisten
 - **Encapsulation**: state luncur (`slideDirection`, `slideTimer`) private di `Bomb`. Player cuma minta `bomb.kick(dir, world)`; dia tidak tahu cara bomb meluncur.
@@ -34,10 +32,10 @@ Spek F02: *"Bomb yang telah dipasang tidak dapat dipindahkan, kecuali melalui bo
 - **Polymorphism / Inheritance**: `kick()` ada di `Bomb` (abstract parent), jadi `NormalBomb`, `PumpedBomb`, dan `RemoteBomb` otomatis bisa ditendang tanpa diubah.
 - **Interface `GameWorld`**: `Bomb.isBlocked()` hanya bergantung pada interface `GameWorld`, tidak pada `GameEngine` konkret (Dependency Inversion).
 - **Tickable**: luncuran di-update dari `update(dt, world)` yang sama dengan fuse, jadi pause otomatis menghentikan luncuran juga.
-- **Thread safety**: semua perubahan terjadi di dalam `GameEngine.tick()` yang `synchronized`. GUI hanya membaca `WorldSnapshot` yang immutable.
+- **Thread safety**: semua perubahan terjadi di dalam `GameEngine.tick()` yang `synchronized`. GUI hanya membaca state engine di dalam `synchronized(engine)`.
 
-## Kenapa bomb di GUI dilacak pakai `id`
-Dulu `bombBirth` memakai kunci `"x,y"`. Begitu bomb pindah tile, GUI mengira itu bomb baru: suara pasang bunyi lagi dan animasi fuse reset. Sekarang kuncinya `bomb.getId()`: nomor unik dari counter `static` di `Bomb`, yang tidak berubah walau posisi bomb pindah. Sengaja tidak memakai `System.identityHashCode`, karena nilainya tidak dijamin unik.
+## Animasi di GUI
+Engine memindahkan bomb satu tile sekaligus. `GamePanel` menyimpan posisi tampilan tiap bomb (dikunci per objek dengan `IdentityHashMap`, bukan per posisi) lalu menggesernya sedikit demi sedikit tiap frame, jadi bomb yang ditendang terlihat meluncur.
 
 ## Uji
 `test/KickTest.java`: tes engine tanpa GUI, 12 skenario, semua PASS. Folder ini di luar `src/`, jadi tidak ikut ter-compile oleh Makefile.

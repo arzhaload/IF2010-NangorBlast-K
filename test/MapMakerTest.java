@@ -1,5 +1,6 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
+import powerup.PowerUpType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -315,6 +316,10 @@ public class MapMakerTest {
             if (!bossEngine.getPlayer().isAlive()) {
                 break;
             }
+            // Isi ulang nyawa supaya tes tidak gagal acak karena Player kehabisan nyawa
+            while (bossEngine.getPlayer().getLives() < 3) {
+                bossEngine.getPlayer().applyPowerUp(PowerUpType.HEART);
+            }
             bossEngine.getPlayer().setPosition(nearBoss);
             boss.performAttack();
             for (int step = 0; step < 30; step++) {
@@ -340,6 +345,9 @@ public class MapMakerTest {
         Boss winBoss = winEngine.getBoss();
         Position besideBoss = winBoss.getPosition().move(Direction.LEFT, 1);
         for (int cycle = 0; cycle < 20 && winBoss.isAlive(); cycle++) {
+            while (winEngine.getPlayer().getLives() < 3) {
+                winEngine.getPlayer().applyPowerUp(PowerUpType.HEART);
+            }
             winEngine.getPlayer().setPosition(besideBoss);
             winBoss.performAttack();
             for (int step = 0; step < 30; step++) {
